@@ -524,7 +524,7 @@ html[data-theme="dark"] .mock-add-btn{color:#c2185b}
 .set-action.ghost{background:var(--card);color:var(--accent);border:2px solid var(--accent)}
 .set-action[hidden]{display:none}
 .set-action:disabled{opacity:.55;cursor:default}
-/* 通知ON中は「OFFにする」と「テスト通知」が並ぶので、狭い画面では折り返す */
+/* 通知の行は、狭い画面ではボタンを折り返す */
 #set-notify-perm-row{flex-wrap:wrap}
 #set-notify-perm-row .set-main{flex:1 1 130px}
 .set-status{margin-top:8px;background:var(--warn-bg);color:var(--warn-ink);
@@ -892,7 +892,6 @@ html,body{overscroll-behavior-y:contain}
         <span class="set-main"><strong>プッシュ通知</strong>
         <small id="set-notify-perm-note">閉じている間も届く</small></span>
         <button type="button" class="set-action" id="set-notify-enable">通知をONにする</button>
-        <button type="button" class="set-action ghost" id="set-notify-test" hidden>テスト通知</button>
       </div>
       <div class="set-row">
         <span class="set-main"><strong>🆕 新しい候補</strong></span>
@@ -3793,7 +3792,6 @@ function updateSettingsUI(){
   var perm = notifyPermission();
   var status = document.getElementById("set-notify-status");
   var enableBtn = document.getElementById("set-notify-enable");
-  var testBtn = document.getElementById("set-notify-test");
   var permNote = document.getElementById("set-notify-perm-note");
   status.className = "set-status";
   enableBtn.disabled = !!pushBusy;
@@ -3802,58 +3800,49 @@ function updateSettingsUI(){
     status.textContent = "処理中…";
     permNote.textContent = "処理中";
     enableBtn.hidden = false; enableBtn.textContent = pushBusyLabel || "登録中…";
-    testBtn.hidden = true;
   }else if(pushSubscription && !pushError){
     status.className = "set-status ok";
     status.textContent = "🔔 ONだよ";
     permNote.textContent = "閉じている間も届く";
     enableBtn.hidden = false; enableBtn.textContent = "通知をOFFにする";
     enableBtn.classList.add("ghost");
-    testBtn.hidden = false;
   }else if(pushError){
     status.textContent = pushError;
     permNote.textContent = "未登録";
     enableBtn.hidden = false; enableBtn.textContent = "通知をONにする";
-    testBtn.hidden = perm !== "granted";
   }else if(needsHomeScreenForPush()){
     status.textContent = "ホーム画面に追加して、そこから開いてね（iOS 16.4以降）";
     permNote.textContent = "まだOFF";
     enableBtn.hidden = false; enableBtn.textContent = "通知をONにする";
-    testBtn.hidden = true;
   }else if(!pushSupported()){
     if(perm === "granted"){
       status.className = "set-status ok";
       status.textContent = "🔔 開いている間だけ届くよ";
       permNote.textContent = "許可済み";
-      enableBtn.hidden = true; testBtn.hidden = false;
+      enableBtn.hidden = true;
     }else if(perm === "denied"){
       status.textContent = "ブロック中。端末の設定で許可してね";
       permNote.textContent = "許可が必要";
       enableBtn.hidden = false; enableBtn.textContent = "許可のしかた";
-      testBtn.hidden = true;
     }else{
       status.textContent = isStandalone()
         ? "この端末では使えないよ（iOS 16.4以降）"
         : "このブラウザでは使えないよ。ホーム画面に追加してみてね";
       permNote.textContent = "未対応";
       enableBtn.hidden = false; enableBtn.textContent = "通知をONにする";
-      testBtn.hidden = true;
     }
   }else if(perm === "denied"){
     status.textContent = "ブロック中。端末の設定で許可してね";
     permNote.textContent = "許可が必要";
     enableBtn.hidden = false; enableBtn.textContent = "許可のしかた";
-    testBtn.hidden = true;
   }else if(perm === "granted"){
     status.textContent = "あと「通知をONにする」をタップしてね";
     permNote.textContent = "未登録";
     enableBtn.hidden = false; enableBtn.textContent = "通知をONにする";
-    testBtn.hidden = false;
   }else{
     status.textContent = "まだOFFだよ";
     permNote.textContent = "閉じている間も届く";
     enableBtn.hidden = false; enableBtn.textContent = "通知をONにする";
-    testBtn.hidden = true;
   }
   document.getElementById("set-notify-candidates")
     .setAttribute("aria-checked", String(!!notifyPrefs.candidates));
@@ -3937,12 +3926,6 @@ document.getElementById("set-name-btn").addEventListener("click", function(){
   openNameSheet();
 });
 document.getElementById("set-notify-enable").addEventListener("click", togglePushFromButton);
-document.getElementById("set-notify-test").addEventListener("click", function(){
-  var shown = showPopupNotification("テスト通知",
-    "こんな感じで届くよ");
-  toast(shown ? "テスト通知を送ったよ。ポップアップが出たか確認してね。"
-    : "この開き方ではポップアップが出ないみたい。ホーム画面のアイコンから開いて試してね。");
-});
 [["set-notify-candidates", "candidates"],
  ["set-notify-updates", "updates"],
  ["set-notify-hearts", "hearts"]].forEach(function(pair){
