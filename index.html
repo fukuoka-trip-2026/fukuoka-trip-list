@@ -11,7 +11,7 @@
 <!-- 公開のたびに app-version を更新すること（版の目印）。
      開いたまま勝手に再読み込みはしない。更新は開き直しと
      下に引っ張って更新だけ。 -->
-<meta name="app-version" content="202612120002">
+<meta name="app-version" content="202612120003">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1189,6 +1189,13 @@ function ensureAudioContext(){
       sfxMaster.gain.value = 0.85;
       if(ctx.createDynamicsCompressor){
         var comp = ctx.createDynamicsCompressor();
+        /* 既定の強い圧縮だと、BGMの山で音量が急に揺れて
+           プツプツした歪みに聞こえることがあるので穏やかにする */
+        comp.threshold.value = -20;
+        comp.knee.value = 24;
+        comp.ratio.value = 4;
+        comp.attack.value = 0.012;
+        comp.release.value = 0.3;
         sfxMaster.connect(comp);
         comp.connect(ctx.destination);
         audioOut = comp;
@@ -1416,46 +1423,54 @@ var BGM_MELODY = [
   523.25, 0, 440.00, 0, 0, 587.33, 0, 0,
   493.88, 0, 440.00, 0, 392.00, 0, 0, 0
 ];
+/* 滑らかな音量の山。0から直線でゆっくり立ち上げて、指数で長く減衰させる。
+   以前は4〜12msの急な指数の立ち上がりだったため、音の頭が
+   「プツッ」と小さく弾けて聞こえた（コードは4音同時でなおさら）。
+   立ち上がりを長くし、止める頃にはほぼ無音まで落とす */
+function bgmEnv(g, time, gain, attack, dur){
+  var atk = Math.min(attack, dur * 0.5);
+  g.gain.setValueAtTime(0, time);
+  g.gain.linearRampToValueAtTime(gain, time + atk);
+  g.gain.setTargetAtTime(0, time + atk, Math.max(0.03, (dur - atk) / 4));
+}
 /* ヴァイブっぽい旋律の1音（基音＋薄い倍音、長めに響かせる） */
 function bgmNote(freq, time, dur, gain, type, echo){
   var ctx = audioCtx;
   var osc = ctx.createOscillator(), g = ctx.createGain();
   osc.type = type || "sine";
   osc.frequency.setValueAtTime(freq, time);
-  g.gain.setValueAtTime(0.0001, time);
-  g.gain.exponentialRampToValueAtTime(gain, time + 0.012);
-  g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+  bgmEnv(g, time, gain, 0.032, dur);
   osc.connect(g); g.connect(bgmMaster);
   if(echo && bgmEchoSend) g.connect(bgmEchoSend);
-  osc.start(time); osc.stop(time + dur + 0.05);
+  osc.start(time); osc.stop(time + dur + 0.3);
 }
 /* エレピの1音：基音に、早く消える倍音を少しだけ混ぜて
    ローズピアノみたいな丸い減衰にする */
 function bgmEpiano(freq, time, dur, gain){
   var ctx = audioCtx;
   var g = ctx.createGain();
-  g.gain.setValueAtTime(0.0001, time);
-  g.gain.exponentialRampToValueAtTime(gain, time + 0.006);
-  g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+  bgmEnv(g, time, gain, 0.022, dur);
   g.connect(bgmMaster);
   var osc = ctx.createOscillator();
   osc.type = "sine";
   osc.frequency.setValueAtTime(freq, time);
   osc.connect(g);
-  osc.start(time); osc.stop(time + dur + 0.05);
+  osc.start(time); osc.stop(time + dur + 0.3);
+  /* 倍音は薄く、立ち上がりも緩めて、鍵盤を叩くような
+     硬い「プツッ」という芯を出さない */
   var hg = ctx.createGain();
-  hg.gain.setValueAtTime(0.0001, time);
-  hg.gain.exponentialRampToValueAtTime(gain * 0.32, time + 0.004);
-  hg.gain.exponentialRampToValueAtTime(0.0001, time + dur * 0.35);
+  bgmEnv(hg, time, gain * 0.16, 0.016, dur * 0.3);
   hg.connect(bgmMaster);
   var harm = ctx.createOscillator();
   harm.type = "sine";
   harm.frequency.setValueAtTime(freq * 2, time);
   harm.connect(hg);
-  harm.start(time); harm.stop(time + dur * 0.35 + 0.05);
+  harm.start(time); harm.stop(time + dur * 0.3 + 0.2);
 }
 function bgmChord(chord, time, dur, gain){
-  chord.forEach(function(f){ bgmEpiano(f, time, dur, gain); });
+  /* 4音を完全に同時に鳴らすと立ち上がりが重なって弾けるので、
+     ごくわずかにずらして柔らかく重ねる */
+  chord.forEach(function(f, i){ bgmEpiano(f, time + i * 0.014, dur, gain); });
 }
 /* 柔らかいベース：三角波を低く丸めて、長く伸ばす */
 function bgmBass(freq, time, dur, gain){
@@ -1464,40 +1479,37 @@ function bgmBass(freq, time, dur, gain){
   var filter = ctx.createBiquadFilter();
   osc.type = "triangle";
   osc.frequency.setValueAtTime(freq, time);
-  filter.type = "lowpass"; filter.frequency.value = 520;
-  g.gain.setValueAtTime(0.0001, time);
-  g.gain.exponentialRampToValueAtTime(gain, time + 0.02);
-  g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+  filter.type = "lowpass"; filter.frequency.value = 440;
+  bgmEnv(g, time, gain, 0.045, dur);
   osc.connect(filter); filter.connect(g); g.connect(bgmMaster);
-  osc.start(time); osc.stop(time + dur + 0.05);
+  osc.start(time); osc.stop(time + dur + 0.3);
 }
 /* 控えめなキック（主張しない程度に） */
 function bgmKick(time, gain){
   var ctx = audioCtx;
   var osc = ctx.createOscillator(), g = ctx.createGain();
   osc.type = "sine";
-  osc.frequency.setValueAtTime(112, time);
-  osc.frequency.exponentialRampToValueAtTime(52, time + 0.11);
-  g.gain.setValueAtTime(0.0001, time);
-  g.gain.exponentialRampToValueAtTime(gain, time + 0.006);
-  g.gain.exponentialRampToValueAtTime(0.0001, time + 0.13);
+  osc.frequency.setValueAtTime(104, time);
+  osc.frequency.exponentialRampToValueAtTime(54, time + 0.14);
+  bgmEnv(g, time, gain, 0.014, 0.2);
   osc.connect(g); g.connect(bgmMaster);
-  osc.start(time); osc.stop(time + 0.18);
+  osc.start(time); osc.stop(time + 0.45);
 }
-/* ブラシ／ハット代わりのノイズ */
-function bgmNoise(time, dur, gain, freq, type){
+/* ブラシ／ハット代わりのノイズ。短く鋭い刻みにすると
+   「プツプツ」と聞こえるので、立ち上がりを長く取って
+   柔らかい「サー」という擦れ音にする。毎回同じ場所から
+   読むと同じ形の刻みが繰り返されるため、開始位置もずらす */
+function bgmNoise(time, dur, gain, freq, type, attack){
   var ctx = audioCtx;
   var src = ctx.createBufferSource();
   src.buffer = getNoiseBuffer(ctx); src.loop = true;
   var filter = ctx.createBiquadFilter();
   filter.type = type || "bandpass";
-  filter.frequency.value = freq; filter.Q.value = 0.9;
+  filter.frequency.value = freq; filter.Q.value = 0.55;
   var g = ctx.createGain();
-  g.gain.setValueAtTime(0.0001, time);
-  g.gain.exponentialRampToValueAtTime(gain, time + 0.008);
-  g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+  bgmEnv(g, time, gain, attack || 0.04, dur);
   src.connect(filter); filter.connect(g); g.connect(bgmMaster);
-  src.start(time); src.stop(time + dur + 0.05);
+  src.start(time, Math.random() * 1.5); src.stop(time + dur + 0.25);
 }
 function scheduleBgmStep(step, time){
   var barIdx = Math.floor(step / 8), bar = BGM_BARS[barIdx], s = step % 8;
@@ -1512,22 +1524,31 @@ function scheduleBgmStep(step, time){
     bgmChord(BGM_BARS[(barIdx + 1) % BGM_BARS.length].chord,
              t, BGM_STEP * 2, 0.008);
   /* ツーフィールのベース（1拍目ルート、3拍目5th） */
-  if(s === 0) bgmBass(bar.bass[0], t, BGM_STEP * 4.4, 0.042);
-  if(s === 4) bgmBass(bar.bass[1], t, BGM_STEP * 3.8, 0.036);
+  if(s === 0) bgmBass(bar.bass[0], t, BGM_STEP * 4.4, 0.038);
+  if(s === 4) bgmBass(bar.bass[1], t, BGM_STEP * 3.8, 0.033);
   /* ドラムは控えめに：キックは1・3拍目だけ小さく、
-     2・4拍目にブラシ、8分で薄いハット */
-  if(s === 0) bgmKick(t, 0.026);
-  if(s === 4) bgmKick(t, 0.018);
-  if(s === 2 || s === 6) bgmNoise(t, 0.13, 0.0075, 1700);
-  bgmNoise(t, 0.035, s % 2 === 0 ? 0.0022 : 0.0032, 8200, "highpass");
+     2・4拍目に長めのブラシ。ハットは裏拍だけ、ごく薄く長く
+     （毎拍の短い刻みが「プツプツ」の正体になりやすい） */
+  if(s === 0) bgmKick(t, 0.018);
+  if(s === 4) bgmKick(t, 0.013);
+  if(s === 2 || s === 6) bgmNoise(t, 0.26, 0.0042, 1450, "bandpass", 0.055);
+  if(s % 2 === 1) bgmNoise(t, 0.1, 0.0011, 7200, "highpass", 0.03);
   var f = BGM_MELODY[step];
   if(f){
-    bgmNote(f, t, 0.95, 0.037, "sine", true);
-    bgmNote(f * 2, t, 0.4, 0.007, "sine", true);
+    bgmNote(f, t, 0.95, 0.034, "sine", true);
+    bgmNote(f * 2, t, 0.45, 0.004, "sine", true);
   }
 }
 function bgmScheduler(){
-  while(bgmNextTime < audioCtx.currentTime + 0.28){
+  if(!audioCtx) return;
+  /* スクロールなどで処理が詰まって予定が過去にずれると、
+     遅れた音が一気に鳴ってプチッとノイズになる。
+     その場合は遅れた分を捨てて、少し先から仕切り直す */
+  if(bgmNextTime < audioCtx.currentTime + 0.05)
+    bgmNextTime = audioCtx.currentTime + 0.07;
+  /* 先読みは長めに取る（詰まっても音が途切れにくい。
+     止めるときはマスターのフェードでまとめて消える） */
+  while(bgmNextTime < audioCtx.currentTime + 0.75){
     scheduleBgmStep(bgmStep, bgmNextTime);
     bgmNextTime += BGM_STEP;
     bgmStep = (bgmStep + 1) % (BGM_BARS.length * 8);
@@ -1550,10 +1571,10 @@ function startBgm(){
     /* 主旋律に薄く残響（エコー）を付けて、ラウンジっぽい余韻にする */
     var delay = ctx.createDelay(1);
     delay.delayTime.value = BGM_STEP * 1.5;
-    var fb = ctx.createGain(); fb.gain.value = 0.22;
+    var fb = ctx.createGain(); fb.gain.value = 0.17;
     var damp = ctx.createBiquadFilter();
     damp.type = "lowpass"; damp.frequency.value = 2400;
-    var wet = ctx.createGain(); wet.gain.value = 0.16;
+    var wet = ctx.createGain(); wet.gain.value = 0.11;
     bgmEchoSend = ctx.createGain(); bgmEchoSend.gain.value = 1;
     bgmEchoSend.connect(delay);
     delay.connect(damp); damp.connect(fb); fb.connect(delay);
@@ -1561,7 +1582,7 @@ function startBgm(){
     bgmStep = 0;
     bgmNextTime = ctx.currentTime + 0.08;
     bgmScheduler();
-    bgmTimer = setInterval(bgmScheduler, 90);
+    bgmTimer = setInterval(bgmScheduler, 60);
   }catch(e){ stopBgm(); }
 }
 function stopBgm(){
