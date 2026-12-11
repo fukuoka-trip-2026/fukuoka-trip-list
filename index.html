@@ -1613,7 +1613,7 @@ try{
 (function(){var cache={};
 function conv(img){var s=img.getAttribute('data-b64src');if(!s)return;
 if(cache[s]){img.src=cache[s];return;}
-fetch(s+'.b64').then(function(r){return r.text();}).then(function(t){cache[s]='data:image/jpeg;base64,'+t.trim();img.src=cache[s];}).catch(function(){});}
+fetch('https://cdn.jsdelivr.net/gh/fukuoka-trip-2026/fukuoka-trip-list@main/'+s+'.b64').then(function(r){return r.text();}).then(function(t){cache[s]='data:image/jpeg;base64,'+t.trim();img.src=cache[s];}).catch(function(){});}
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){conv(e.target);io.unobserve(e.target);}});},{rootMargin:'600px'});
 function scan(){document.querySelectorAll('img[src^="assets/"]').forEach(function(img){
 var s=img.getAttribute('src');if(s.slice(-4)!=='.jpg')return;
