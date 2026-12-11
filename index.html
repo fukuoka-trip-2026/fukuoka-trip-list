@@ -11,7 +11,7 @@
 <!-- 公開のたびに app-version を更新すること（版の目印）。
      開いたまま勝手に再読み込みはしない。更新は開き直しと
      下に引っ張って更新だけ。 -->
-<meta name="app-version" content="202612120400">
+<meta name="app-version" content="202612120500">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -123,7 +123,12 @@ html[data-theme="dark"] .pill-link{background:#5b3fd4;color:#fff}
   border-bottom:1.5px solid var(--line);border-radius:0 0 18px 18px}
 @media(prefers-reduced-motion:reduce){.toolbar.settling{transition:none}}
 .searchbox{display:flex;align-items:center;gap:8px;background:var(--card);
-  border:2px solid var(--line);border-radius:999px;padding:0 6px 0 16px;box-shadow:var(--shadow)}
+  border:2px solid var(--line);border-radius:999px;padding:0 6px 0 16px;box-shadow:var(--shadow);
+  transition:margin-right .32s cubic-bezier(.32,.72,.24,1)}
+/* 設定ボタンは右上に固定。検索バーが画面上に来たら、重ならないよう
+   右側にボタンの場所を空ける（最上部では検索バーは下にあるので全幅） */
+body.tb-near-top .searchbox{margin-right:94px}
+@media(prefers-reduced-motion:reduce){.searchbox{transition:none}}
 .searchbox:focus-within{border-color:var(--accent)}
 .searchbox .icon{font-size:20px;color:var(--sub);flex:none}
 .searchbox input{flex:1;min-width:0;border:none;outline:none;background:none;color:var(--ink);
@@ -491,16 +496,18 @@ html[data-theme="dark"] .loader{background:linear-gradient(180deg,#2a1830 0,#241
 html[data-theme="dark"] .hero-art{opacity:.92}
 html[data-theme="dark"] .mock-add-btn{color:#c2185b}
 
-/* settings: jagged ramen-bowl gear button at the screen edge + settings sheet */
+/* settings: jagged ramen-bowl gear button fixed in the top-right
+   corner (out of the way while scrolling) + settings sheet */
 .settings-fab{position:fixed;z-index:45;
-  right:max(12px,calc((100vw - 880px)/2 + 12px));
-  bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-  display:inline-flex;align-items:center;gap:5px;min-height:52px;
-  padding:6px 14px 6px 8px;border-radius:999px;background:var(--card);color:var(--ink);
+  top:calc(10px + min(env(safe-area-inset-top,0px),24px));
+  right:max(12px,calc((100vw - 760px)/2 + 12px));
+  display:inline-flex;align-items:center;gap:5px;min-height:48px;
+  padding:5px 12px 5px 7px;border-radius:999px;background:var(--card);color:var(--ink);
   border:2px solid var(--line);box-shadow:0 8px 24px rgba(58,36,48,.22);
-  font-size:15px;font-weight:900}
+  font-size:14.5px;font-weight:900}
+@media(min-width:900px){.settings-fab{right:calc((100vw - 880px)/2 + 12px)}}
 .settings-fab:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.settings-fab .gear-bowl{width:38px;height:38px;flex:none;transition:transform .45s cubic-bezier(.32,.72,.24,1)}
+.settings-fab .gear-bowl{width:34px;height:34px;flex:none;transition:transform .45s cubic-bezier(.32,.72,.24,1)}
 .settings-fab:active .gear-bowl{transform:rotate(72deg)}
 @media(prefers-reduced-motion:reduce){.settings-fab .gear-bowl{transition:none}}
 .set-sec{margin-top:18px}
@@ -1196,28 +1203,84 @@ var audioLastResumeAt = 0;
    しないので、鳴っている音に影響はない） */
 /* 他の音楽・通話を邪魔しないための停止状態。
    開いた時点で既に音のセッションが使われている／割り込まれている、
-   または再生中に通話などで割り込まれたら、効果音もBGMも止めて
-   そのままにし、勝手には再開しない（ambient なので他の音を
-   止めたり小さくしたりもしない）。再開は設定画面でスイッチを
-   ONにし直すか「試しに鳴らす」をタップしたときだけ。 */
+   または再生中に通話などで割り込まれたら、効果音もBGMも止める
+   （ambient なので他の音を止めたり小さくしたりもしない）。
+   他の音が終わったと分かったら自動で復活する（セッションの
+   状態変化・見張り・画面への操作・アプリへの復帰で確かめる）。
+   設定画面でスイッチをONにし直す／「試しに鳴らす」でも復活する。 */
 var audioExternalHold = false;
+var audioHoldReason = ""; /* "open"=開いた時点で他の音／"interrupted"=割り込み */
 function audioSessionState(){
   try{ return navigator.audioSession ? navigator.audioSession.state : ""; }
   catch(e){ return ""; }
 }
-function setAudioExternalHold(){
-  if(audioExternalHold) return;
+function setAudioExternalHold(reason){
+  if(audioExternalHold){
+    if(reason === "interrupted") audioHoldReason = "interrupted";
+    return;
+  }
   audioExternalHold = true;
+  audioHoldReason = reason || "interrupted";
   audioUnlocked = false;
   if(typeof bgmGen === "number" && typeof stopBgm === "function") stopBgm();
   if(typeof updateSettingsUI === "function") updateSettingsUI();
 }
-function clearAudioExternalHold(){ audioExternalHold = false; }
+function clearAudioExternalHold(){
+  audioExternalHold = false;
+  audioHoldReason = "";
+}
+/* 他の音楽・通話が終わったとみなせるか。
+   セッションが inactive に戻っていれば終わり。割り込みで止めた
+   分は、セッションが active に戻る／状態が取れない端末でも
+   音声が interrupted を抜けていれば、割り込み明けとみなす。
+   開いた時点で他の音が流れていた分（"open"）は、active の間は
+   まだ流れているとみなして再開しない */
+function externalAudioSeemsFinished(){
+  var st = audioSessionState();
+  if(st === "interrupted") return false;
+  if(audioCtx && audioCtx.state === "interrupted") return false;
+  if(st === "inactive") return true;
+  if(audioHoldReason !== "interrupted") return false;
+  return !!audioCtx;
+}
+/* 停止状態を解いてよいか確かめ、よければ解く。
+   revive が真なら、その場で音声を再開しBGMも戻す */
+function tryClearExternalHold(revive){
+  if(!audioExternalHold || document.hidden) return false;
+  if(!externalAudioSeemsFinished()){
+    /* 音声が interrupted のまま固まっていることがある。セッション側が
+       終わっていれば再開を試し、戻ったところで解く（通話・他の音楽が
+       続いている間はセッションが interrupted / active なので試さない。
+       再開だけでは音は出ない） */
+    var st = audioSessionState(), nowMs = Date.now();
+    if(audioCtx && audioCtx.state === "interrupted"
+       && st !== "interrupted" && st !== "active"
+       && nowMs - audioLastResumeAt >= 1000){
+      audioLastResumeAt = nowMs;
+      applyAmbientAudioSession();
+      try{
+        var pr = audioCtx.resume();
+        if(pr && pr.catch) pr.catch(function(){});
+      }catch(e){}
+      setTimeout(function(){ tryClearExternalHold(revive); }, 400);
+    }
+    return false;
+  }
+  clearAudioExternalHold();
+  if(typeof updateSettingsUI === "function") updateSettingsUI();
+  if(revive){
+    audioLastResumeAt = 0;
+    unlockAudio();
+    scheduleAudioUnlockRetries();
+  }
+  return true;
+}
 /* まだこのページが何も鳴らしていない時点でセッションが
    active / interrupted なら、他の音楽・通話が流れているとみなす */
 function detectExternalAudioAtOpen(){
   var st = audioSessionState();
-  if(st === "interrupted" || st === "active") setAudioExternalHold();
+  if(st === "interrupted" || st === "active")
+    setAudioExternalHold(st === "interrupted" ? "interrupted" : "open");
 }
 function applyAmbientAudioSession(){
   try{
@@ -1229,13 +1292,15 @@ function applyAmbientAudioSession(){
 applyAmbientAudioSession();
 detectExternalAudioAtOpen();
 /* 端末側で種類が戻された瞬間にも、すぐ ambient に戻す。
-   通話などで割り込まれたらアプリ音声を止め、勝手に再開しない */
+   通話などで割り込まれたらアプリ音声を止め、割り込みが
+   終わった（状態が戻った）ら自動で復活させる */
 try{
   if(navigator.audioSession
      && navigator.audioSession.addEventListener)
     navigator.audioSession.addEventListener("statechange", function(){
-      if(audioSessionState() === "interrupted") setAudioExternalHold();
       applyAmbientAudioSession();
+      if(audioSessionState() === "interrupted") setAudioExternalHold();
+      else tryClearExternalHold(true);
     });
 }catch(e){}
 function ensureAudioContext(){
@@ -1282,17 +1347,24 @@ function ensureAudioContext(){
       ctx.onstatechange = function(){
         if(audioCtx !== ctx) return;
         if(ctx.state === "interrupted"){
-          /* 通話・他のアプリに割り込まれたら止めて再開しない */
+          /* 通話・他のアプリに割り込まれたら止める */
           setAudioExternalHold();
         }else if(ctx.state === "running"){
           /* 割り込み明け等で種類が戻されていたら、鳴り出す前に戻す */
           applyAmbientAudioSession();
-          audioUnlocked = true;
-          audioEverUnlocked = true;
+          /* 割り込みが終わって戻ってきたなら、停止状態を解く */
+          if(audioExternalHold) tryClearExternalHold(false);
+          audioUnlocked = !audioExternalHold;
+          if(!audioExternalHold) audioEverUnlocked = true;
           if(typeof bgmEnabled !== "undefined" && bgmEnabled
              && !document.hidden && !bgmIsPlaying()) startBgm();
         }else{
           audioUnlocked = false;
+          /* suspended に戻った＝割り込みが終わった可能性。
+             表示中なら停止状態を解いて復活を試す（裏に回って
+             自分で止めた分は document.hidden で弾かれる） */
+          if(ctx.state === "suspended" && audioExternalHold)
+            tryClearExternalHold(true);
         }
       };
     }
@@ -1948,7 +2020,9 @@ function setBgmEnabled(on){
    無音の短いバッファを流すのは、iOSで解禁を確実にする定番の手。
    マナーモードを突破する仕掛けではないので、消音中は無音のまま */
 function unlockAudio(){
-  if(document.hidden || audioExternalHold) return null;
+  if(document.hidden) return null;
+  /* 他の音で止めている間は鳴らさない。終わっていたら解いて続ける */
+  if(audioExternalHold && !tryClearExternalHold(false)) return null;
   if(!sfxEnabled && !bgmEnabled) return null;
   var ctx = ensureAudioContext();
   if(!ctx) return null;
@@ -1989,7 +2063,11 @@ function rebuildAudioContext(){
 function reviveAudioOnReturn(){
   if(document.hidden) return;
   if(audioSessionState() === "interrupted") setAudioExternalHold();
-  if(audioExternalHold){ audioWentAway = false; return; }
+  /* 他の音楽・通話を止めてから戻ってきたなら、ここで復活する。
+     まだ流れている間（セッションが active 等）は止めたまま */
+  if(audioExternalHold && !tryClearExternalHold(false)){
+    audioWentAway = false; return;
+  }
   if(!sfxEnabled && !bgmEnabled){ audioWentAway = false; return; }
   audioWentAway = false;
   audioClockSample = {ctx:null, time:-1, at:0};
@@ -2024,7 +2102,7 @@ window.addEventListener("pagehide", audioPageHidden);
 var audioWatchdogTick = 0;
 setInterval(function(){
   audioWatchdogTick++;
-  if(document.hidden || (!sfxEnabled && !bgmEnabled) || !audioCtx){
+  if(document.hidden || (!sfxEnabled && !bgmEnabled)){
     audioClockSample = {ctx:null, time:-1, at:0};
     return;
   }
@@ -2032,6 +2110,13 @@ setInterval(function(){
      ambient へ戻して消音スイッチに従わせる */
   applyAmbientAudioSession();
   if(audioExternalHold){
+    /* 他の音楽・通話が終わっていたら、操作がなくても復活する。
+       音声をまだ作っていない（開いた時点で止めた）場合も拾う */
+    audioClockSample = {ctx:null, time:-1, at:0};
+    tryClearExternalHold(true);
+    return;
+  }
+  if(!audioCtx){
     audioClockSample = {ctx:null, time:-1, at:0};
     return;
   }
@@ -2041,9 +2126,9 @@ setInterval(function(){
     /* 固まり判定は時計が実際に進むまで解かない。止めて再開する
        対処の途中で判定を解くと、進まないまま戻ってきたときに
        操作での作り直しに辿り着けなくなるため */
-    /* 一度鳴ったことがあるなら、割り込みが終わった頃に
+    /* 一度鳴ったことがある／BGMがONなら、割り込みが終わった頃に
        操作なしでも再開できることがあるので時々試す */
-    if(audioEverUnlocked && audioWatchdogTick % 3 === 0){
+    if((audioEverUnlocked || bgmEnabled) && audioWatchdogTick % 3 === 0){
       audioLastResumeAt = 0;
       ensureAudioContext();
     }
@@ -2127,7 +2212,9 @@ function scheduleAudioUnlockRetries(){
    捕捉フェーズで走るので、この直後のタップ音は新しい音声で鳴る。
    慣性スクロールやホイールだけのときは偽で、再開の試行だけにする */
 function handleAudioGesture(allowRebuild){
-  if(audioExternalHold) return;
+  /* 他の音で止めている間は鳴らさない。終わっていたら、
+     その操作の中で停止状態を解いて復活させる */
+  if(audioExternalHold && !tryClearExternalHold(true)) return;
   if(!sfxEnabled && !bgmEnabled) return;
   /* 音が既に鳴っていて解禁が不要なときも、操作のうちに
      ambient を再適用する。種類の設定は操作の中で行うと
@@ -2161,7 +2248,7 @@ function handleAudioMove(e){
   if(e.type === "pointermove" && e.pointerType === "mouse"
      && !e.buttons) return;
   applyAmbientAudioSession();
-  if(!audioNeedsUnlock()) return;
+  if(!audioExternalHold && !audioNeedsUnlock()) return;
   var now = Date.now();
   if(now - lastAudioMoveAt < 200) return;
   lastAudioMoveAt = now;
@@ -2179,7 +2266,7 @@ function handleAudioMove(e){
 var lastAudioPrimeAt = 0;
 function primeAudioThrottled(){
   applyAmbientAudioSession();
-  if(!audioNeedsUnlock()) return;
+  if(!audioExternalHold && !audioNeedsUnlock()) return;
   var now = Date.now();
   if(now - lastAudioPrimeAt < 300) return;
   lastAudioPrimeAt = now;
@@ -3126,6 +3213,8 @@ document.getElementById("bb-top").addEventListener("click", function(){
     while(samples.length && now - samples[0].t > 160) samples.shift();
     tb.classList.remove("settling");   /* 追従中は遷移なしで指に付ける */
     tb.classList.toggle("is-floating", y > stickY() + 6 && offset < tb.offsetHeight);
+    /* 検索バーが右上の設定ボタンに近づいたら、右側に場所を空ける */
+    document.body.classList.toggle("tb-near-top", y > stickY() - 64);
     if(y <= stickY() + 2){
       offset = 0; revealing = false;
     }else if(dy > 0){
@@ -3149,6 +3238,9 @@ document.getElementById("bb-top").addEventListener("click", function(){
   }, {passive:true});
   tb.addEventListener("focusin", function(){ settleTo(0); });
   apply();
+  /* 途中位置で再読み込みされたときも、最初から場所を空けておく */
+  document.body.classList.toggle("tb-near-top",
+    (window.scrollY || 0) > stickY() - 64);
 })();
 /* --- 写真の拡大表示（ライトボックス） --- */
 var lbLastFocus = null;
@@ -3232,7 +3324,7 @@ document.getElementById("install-do").addEventListener("click", function(){
 refreshInstallBtn();
 
 /* --- 設定画面 ---
-   右下のギザギザどんぶり（歯車）から開く。
+   右上に固定したギザギザどんぶり（歯車）から開く。
    ・お名前の登録／変更（既存の名前シートを使う）
    ・通知：設定画面で通知をONにすると、端末の通知許可を取り、
      Service Worker（sw.js、相対パス）を登録してプッシュ購読を作り、
@@ -3781,8 +3873,8 @@ function updateSettingsUI(){
     ? "他の音を優先して停止中" : "ジャズ系11曲";
   var audioNote = document.getElementById("set-audio-note");
   if(audioNote) audioNote.textContent = audioExternalHold
-    ? "他の音を優先して止めてるよ。再開は「試しに鳴らす」かスイッチ入れ直しで。"
-    : "マナーモード・他の音楽／通話中は鳴らないよ。";
+    ? "他の音を優先して止めてるよ。終わったら自動で戻るよ。"
+    : "マナーモード・他の音楽／通話中は鳴らないよ。終わったら自動で戻るよ。";
 
   document.querySelectorAll("[data-theme-pref]").forEach(function(b){
     var on = b.getAttribute("data-theme-pref") === themePref;
@@ -3934,7 +4026,7 @@ setTimeout(checkAnnouncements, 1400);
    完了・スキップをこの端末に記録し、次からは自動では表示しない。
    見直したいときは上部の「使い方チュートリアルを見る」ボタンか、
    URLに ?tutorial=1 を付けると、最初からもう1回表示できる。 */
-/* v3: 設定画面（右下のギザギザどんぶり）のステップを追加したので、
+/* v3: 設定画面（右上のギザギザどんぶり）のステップを追加したので、
    旧チュートリアルを見終わった人にも新しい案内を1回だけ表示する */
 var TOUR_KEY = "fukuoka-list-tutorial-done-v3";
 var tourActive = false, tourIndex = 0, tourRect = null, tourTimer = null;
@@ -4031,8 +4123,8 @@ function buildTourSteps(){
       body:"旅行先で「📍 近い順」をタップすると、現在地から近い候補の順に並ぶよ。位置情報の使い方は、そのときに選べるよ。",
       els:function(){ return [document.querySelector(".sort-btn.nearby")]; },
       pad:8, scroll:"toolbar" },
-    { title:"⚙ 設定は右下のギザギザどんぶりから",
-      body:"右下の「設定」から、お名前・通知・見た目・効果音／BGMなどを変えられるよ。"
+    { title:"⚙ 設定は右上のギザギザどんぶりから",
+      body:"右上の「設定」から、お名前・通知・見た目・効果音／BGMなどを変えられるよ。"
         + (shouldPromptNotificationAfterTour()
           ? "これで案内はおしまい。「はじめる」をタップすると、通知を許可するかスマホの確認が出るよ。許可すると、そのままプッシュ通知の登録まで進むよ。"
           : installSteps.length ? "" : "これで案内はおしまい。気になる候補から見てみてね！"),
