@@ -1,0 +1,22 @@
+{
+ "name": "福岡旅行 候補リスト",
+ "short_name": "福岡旅行",
+ "start_url": ".",
+ "display": "standalone",
+ "background_color": "#fff3f8",
+ "theme_color": "#ff8fab",
+ "icons": [
+  {
+   "src": "apple-touch-icon.png",
+   "sizes": "180x180",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "apple-touch-icon.png",
+   "sizes": "180x180",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
