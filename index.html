@@ -11,7 +11,7 @@
 <!-- 公開のたびに app-version を更新すること（版の目印）。
      開いたまま勝手に再読み込みはしない。更新は開き直しと
      下に引っ張って更新だけ。 -->
-<meta name="app-version" content="202612120015">
+<meta name="app-version" content="202612120100">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -924,10 +924,10 @@ html,body{overscroll-behavior-y:contain}
       </div>
       <div class="set-row">
         <span class="set-main"><strong>🎵 BGM</strong>
-        <small id="set-bgm-note">OFFだよ。ONにすると、落ち着いたジャズ系フリーBGM 6曲が小さい音量で流れるよ</small></span>
+        <small id="set-bgm-note">OFFだよ。ONにすると、落ち着いたジャズ系フリーBGM 11曲が小さい音量で流れるよ</small></span>
         <button type="button" class="set-toggle" id="set-bgm-toggle" role="switch" aria-checked="false" aria-label="BGM"></button>
       </div>
-      <p class="set-note">引っ張って更新では、引っ張れた合図に小さく「ポン」、更新できたら明るく「ポッ」と鳴るよ。BGMはPixabay Musicの落ち着いたジャズ系フリーBGM 6曲で、既定はOFF。曲が最後までいくか、引っ張って更新すると次の曲に進むよ。引っ張って更新で新しい版が無いときは読み込み直さないので、BGMは止まらず次の曲に進むよ。ON／OFFはこの端末に保存され、ONのまま開き直すと開いた直後から鳴らそうとするよ。iPhoneの自動再生制限で止められたときは、画面のどこかを最初に触った（スクロールした）タイミングで、ふわっとフェードインして鳴り始めるよ。Googleマップなど外部リンクから戻ってきたときも自動で復活して、BGMはフェードインで戻るよ。マナーモード（消音）中はどちらも鳴らないよ。</p>
+      <p class="set-note">引っ張って更新では、引っ張れた合図に小さく「ポン」、更新できたら明るく「ポッ」と鳴るよ。BGMはPixabay Musicの落ち着いたジャズ系フリーBGM 11曲で、既定はOFF。曲が最後までいくか、引っ張って更新すると次の曲に進むよ。引っ張って更新で新しい版が無いときは読み込み直さないので、BGMは止まらず次の曲に進むよ。ON／OFFはこの端末に保存され、ONのまま開き直すと開いた直後から鳴らそうとするよ。iPhoneの自動再生制限で止められたときは、画面のどこかを最初に触った（スクロールした）タイミングで、ふわっとフェードインして鳴り始めるよ。Googleマップなど外部リンクから戻ってきたときも自動で復活して、BGMはフェードインで戻るよ。マナーモード（消音）中はどちらも鳴らないよ。</p>
       <button type="button" class="set-wide" id="set-sfx-test">🔊 試しに鳴らす</button>
     </section>
 
@@ -1175,15 +1175,24 @@ try{ sfxEnabled = localStorage.getItem(SFX_KEY) !== "0"; }catch(e){}
 var audioCtx = null, sfxMaster = null, audioOut = null, noiseBuffer = null;
 var audioUnlocked = false;
 /* 外部リンクから戻ったときの復活用：一度でも鳴ったか、
-   画面を離れたか、復活の試行が進行中かを覚えておく */
+   画面を離れたかを覚えておく */
 var audioEverUnlocked = false, audioWentAway = false;
-var audioReviving = false, audioReviveSeq = 0, audioRevivePending = false;
-/* 操作の中で音声を作り直した回数（解禁できたら戻す）。
-   作り直しを繰り返して曲の読み込みを邪魔しないよう上限を付ける */
-var audioRebuildTries = 0, lastAudioRebuildAt = 0;
+/* 「runningなのに音の時計が止まっている」固まり（ゾンビ）の検出用。
+   iPhoneでは割り込みや出力先の切り替えでこの状態になり、
+   そのままではタップ音もBGMも無音のままになることがある。
+   見張り（watchdog）が時計の進みを確かめ、固まっていたら
+   次の操作の中で音声を作り直す */
+var audioClockSample = {ctx:null, time:-1, at:0};
+var audioZombie = false, audioZombieFixTried = false;
+var audioLastResumeAt = 0;
 function ensureAudioContext(){
   if(document.hidden) return null;
   try{
+    if(audioCtx && audioCtx.state === "closed"){
+      audioCtx = null; sfxMaster = null; audioOut = null;
+      noiseBuffer = null; audioUnlocked = false; audioZombie = false;
+      audioClockSample = {ctx:null, time:-1, at:0};
+    }
     if(!audioCtx){
       var AC = window.AudioContext || window.webkitAudioContext;
       if(!AC) return null;
@@ -1221,9 +1230,8 @@ function ensureAudioContext(){
         if(ctx.state === "running"){
           audioUnlocked = true;
           audioEverUnlocked = true;
-          audioRebuildTries = 0;
           if(typeof bgmEnabled !== "undefined" && bgmEnabled
-             && !document.hidden) startBgm();
+             && !document.hidden && !bgmIsPlaying()) startBgm();
         }else{
           audioUnlocked = false;
         }
@@ -1232,16 +1240,25 @@ function ensureAudioContext(){
     if(audioCtx.state === "running"){
       audioUnlocked = true;
       audioEverUnlocked = true;
-      audioRebuildTries = 0;
     }else if(audioCtx.state === "suspended"
              || audioCtx.state === "interrupted"){
-      var pr = audioCtx.resume();
-      if(pr && pr.then) pr.then(function(){
-        if(audioCtx && audioCtx.state === "running"){
-          audioUnlocked = true;
-          audioEverUnlocked = true;
-        }
-      }).catch(function(){});
+      /* resume の連打は端末側で空振りの元になるので少し間隔を空ける。
+         ただし操作の中からの呼び出しは常に通す（呼び出し側で
+         audioLastResumeAt を戻してから呼ぶ） */
+      var nowMs = Date.now();
+      if(nowMs - audioLastResumeAt >= 200){
+        audioLastResumeAt = nowMs;
+        var ctx2 = audioCtx;
+        var pr = ctx2.resume();
+        if(pr && pr.then) pr.then(function(){
+          if(audioCtx === ctx2 && ctx2.state === "running"){
+            audioUnlocked = true;
+            audioEverUnlocked = true;
+            if(typeof bgmEnabled !== "undefined" && bgmEnabled
+               && !document.hidden && !bgmIsPlaying()) startBgm();
+          }
+        }).catch(function(){});
+      }
     }
     return audioCtx;
   }catch(e){ return null; }
@@ -1270,7 +1287,7 @@ function sfxTone(freq, freq2, dur, delay, gain, type, attack){
   var ctx = ensureAudio();
   if(!ctx) return 0;
   try{
-    var t = ctx.currentTime + (delay || 0);
+    var t = ctx.currentTime + 0.01 + (delay || 0);
     var osc = ctx.createOscillator(), g = ctx.createGain();
     osc.type = type || "sine";
     osc.frequency.setValueAtTime(Math.max(30, freq), t);
@@ -1298,7 +1315,7 @@ function sfxNoise(o){
   var ctx = ensureAudio();
   if(!ctx) return 0;
   try{
-    var t = ctx.currentTime + (o.delay || 0);
+    var t = ctx.currentTime + 0.01 + (o.delay || 0);
     var src = ctx.createBufferSource();
     src.buffer = getNoiseBuffer(ctx);
     src.loop = true;
@@ -1390,9 +1407,9 @@ function playPop(){
   return 230;
 }
 
-/* --- BGM（Pixabay Musicのジャズ系フリーBGM 6曲） ---
+/* --- BGM（Pixabay Musicのジャズ系フリーBGM 11曲） ---
    音源はGitHubリポジトリに base64 テキスト（jazz1.mp3.b64 〜
-   jazz6.mp3.b64）で置いてあり、jsDelivr経由で取得して
+   jazz11.mp3.b64）で置いてあり、jsDelivr経由で取得して
    デコードし、Web Audioで再生する。曲が最後までいったら
    次の曲へ進み、引っ張って更新でも次の曲へ進む（今の曲の
    番号はこの端末に保存するので、更新の再読み込みをまたいでも
@@ -1410,7 +1427,7 @@ function playPop(){
 var BGM_KEY = "fukuoka-list-bgm-v1";
 var bgmEnabled = false;
 try{ bgmEnabled = localStorage.getItem(BGM_KEY) === "1"; }catch(e){}
-var BGM_TRACK_COUNT = 6;
+var BGM_TRACK_COUNT = 11;
 var BGM_TRACK_BASE =
   "https://cdn.jsdelivr.net/gh/fukuoka-trip-2026/fukuoka-trip-list@main/assets/jazz";
 var BGM_TRACK_KEY = "fukuoka-list-bgm-track-v1";
@@ -1427,6 +1444,7 @@ var bgmMaster = null, bgmEchoSend = null;
    捨てるための世代番号。bgmTrackOffset は曲の途中位置
    （秒）で、離れて戻ったときやON／OFFのあとに再開する */
 var bgmSource = null, bgmLoading = false, bgmGen = 0;
+var bgmLoadingSince = 0, bgmLastStartAt = 0;
 var bgmTrackOffset = 0, bgmSourceOffset = 0;
 var bgmSourceStartedAt = 0, bgmSourceDuration = 0;
 var bgmUseSynthFallback = false;
@@ -1628,7 +1646,7 @@ function startSynthBgm(){
     bgmTimer = setInterval(bgmScheduler, 60);
   }catch(e){ stopBgm(); }
 }
-/* --- 実曲（jazz1〜6）の取得・デコード・再生 ---
+/* --- 実曲（jazz1〜11）の取得・デコード・再生 ---
    取得した mp3 のバイト列は今の曲と次の曲だけ覚えておく
    （デコード済みバッファは持たない。音声を作り直したときも
    バイト列からデコードし直せる）。次の曲は再生が始まったら
@@ -1709,6 +1727,7 @@ function bgmTrackGain(buffer){
   }catch(e){ return 0.3; }
 }
 function playBgmBuffer(ctx, buffer, idx){
+  if(bgmMaster){ try{ bgmMaster.disconnect(); }catch(e){} }
   bgmMaster = ctx.createGain();
   /* 合成曲と同じく、約2秒かけてふわっとフェードインする。
      自動再生を止められている間は時計が進まないので、
@@ -1788,8 +1807,10 @@ function startBgm(){
      先に ensureAudioContext を通す（タップで再開する） */
   var ctx = ensureAudioContext();
   if(!ctx || bgmIsPlaying()) return;
+  bgmLastStartAt = Date.now();
   if(bgmUseSynthFallback){ startSynthBgm(); return; }
   bgmLoading = true;
+  bgmLoadingSince = Date.now();
   attemptBgmTrack(++bgmGen, 3);
 }
 function stopBgm(){
@@ -1836,7 +1857,8 @@ function setBgmEnabled(on){
   if(bgmEnabled){
     /* ONにし直したら、合成曲に落ちていた場合も実曲を試し直す */
     bgmUseSynthFallback = false;
-    startBgm();
+    audioLastResumeAt = 0; /* スイッチ操作の中なので再開を必ず通す */
+    unlockAudio();
   }else stopBgm();
 }
 /* 音の解禁を試みる。効果音もBGMもOFFなら何もしない。
@@ -1857,125 +1879,52 @@ function unlockAudio(){
   if(bgmEnabled) startBgm();
   return ctx;
 }
-/* --- 外部リンク（Googleマップなど）から戻ったときの音の復活 ---
-   iPhoneでは、ほかのアプリへ移ると音声が「中断」状態になり、
-   そのまま resume しても鳴らないまま固まることがある。
-   そこで、離れるときに自分で止めておき、戻ったら再開を試して、
-   音の時計が進むかで本当に鳴る状態か確かめる。だめなら
-   止めて再開し直し、それでもだめなら音声そのものを作り直す。
-   作り直した直後は端末に止められることもあるので、その場合は
-   最初のタッチで確実に解禁する（BGMはその瞬間から
-   フェードインする）。マナーモード中は無音のまま */
-function audioClockAdvancing(ctx, seq, done){
-  var t0 = ctx.currentTime;
-  setTimeout(function(){
-    if(seq !== audioReviveSeq || document.hidden) return;
-    done(ctx.state === "running" && ctx.currentTime > t0 + 0.08);
-  }, 320);
-}
-function finishAudioRevive(){
-  audioReviving = false;
-  audioRevivePending = false;
-  audioUnlocked = true;
-  audioEverUnlocked = true;
-  if(bgmEnabled && !bgmIsPlaying()) startBgm(); /* フェードインで戻る */
-}
+/* --- 音の安定化：作り直しの連発をやめ、固まったときだけ直す ---
+   以前は止まっている音声を操作のたびに作り直していたが、
+   作り直すと古い音声に仕込んだタップ音や読み込み中の曲が
+   捨てられてしまい、「タップ音がなくなったりする」原因に
+   なっていた。今は音声は1つを長く使い回し、操作の中では
+   再開（resume）だけを行う。作り直すのは、見張りが
+   「runningなのに音の時計が進んでいない」固まりを
+   確かめたときと、音声が閉じられたときだけ。
+   外部リンクから戻ったときも同じく再開を試し、BGMは
+   曲の途中からフェードインで戻る。マナーモード中は無音のまま */
 function rebuildAudioContext(){
-  stopBgm();
+  stopBgm(); /* 曲の途中位置はここで覚えるので続きから戻れる */
   var old = audioCtx;
   audioCtx = null; sfxMaster = null; audioOut = null;
   noiseBuffer = null; audioUnlocked = false;
+  audioZombie = false; audioZombieFixTried = false;
+  audioClockSample = {ctx:null, time:-1, at:0};
+  audioLastResumeAt = 0;
   if(old){
     try{ old.onstatechange = null; }catch(e){}
     try{
-      var p = old.close();
-      if(p && p.catch) p.catch(function(){});
+      var pr = old.close();
+      if(pr && pr.catch) pr.catch(function(){});
     }catch(e){}
   }
   return ensureAudioContext();
 }
 function reviveAudioOnReturn(){
-  if(document.hidden || audioReviving) return;
+  if(document.hidden) return;
   if(!sfxEnabled && !bgmEnabled){ audioWentAway = false; return; }
-  if(!audioWentAway){ unlockAudio(); return; }
   audioWentAway = false;
-  audioReviving = true;
-  var seq = ++audioReviveSeq;
-  stopBgm(); /* 戻りは必ずフェードインで始める */
-  var ctx = ensureAudioContext();
-  if(!ctx){ audioReviving = false; return; }
-  playSilentBuffer(ctx);
-  audioClockAdvancing(ctx, seq, function(ok){
-    if(ok){ finishAudioRevive(); return; }
-    /* 止めてから再開し直す（中断状態のまま固まる端末向け）。
-       約束が返ってこない端末でも止まらないよう、時間でも進める */
-    var continued = false;
-    function continueRevive(){
-      if(continued) return;
-      continued = true;
-      if(seq !== audioReviveSeq || document.hidden) return;
-      playSilentBuffer(ctx);
-      audioClockAdvancing(ctx, seq, function(ok2){
-        if(ok2){ finishAudioRevive(); return; }
-        /* それでもだめなら音声を作り直す */
-        var fresh = rebuildAudioContext();
-        if(!fresh){ audioReviving = false; return; }
-        playSilentBuffer(fresh);
-        audioClockAdvancing(fresh, seq, function(ok3){
-          if(ok3){ finishAudioRevive(); return; }
-          /* 自動では解禁できなかった。BGMは先に仕込んでおき、
-             最初のタッチで確実に戻す。その間も少し待って
-             自動で戻らないか何度か試す */
-          audioReviving = false;
-          audioRevivePending = true;
-          if(bgmEnabled) startBgm();
-          [900, 2200].forEach(function(ms){
-            setTimeout(function(){
-              if(seq !== audioReviveSeq || document.hidden
-                 || !audioRevivePending) return;
-              var c = ensureAudioContext();
-              if(!c) return;
-              playSilentBuffer(c);
-              audioClockAdvancing(c, seq, function(ok4){
-                if(ok4) finishAudioRevive();
-              });
-            }, ms);
-          });
-        });
-      });
-    }
-    setTimeout(continueRevive, 800);
-    try{
-      var sp = ctx.suspend();
-      if(sp && sp.then){
-        sp.then(function(){
-          try{
-            var rp = ctx.resume();
-            if(rp && rp.then) rp.then(continueRevive).catch(continueRevive);
-            else continueRevive();
-          }catch(e){ continueRevive(); }
-        }).catch(continueRevive);
-      }else{
-        try{
-          var rp2 = ctx.resume();
-          if(rp2 && rp2.then) rp2.then(continueRevive).catch(continueRevive);
-          else continueRevive();
-        }catch(e){ continueRevive(); }
-      }
-    }catch(e){ continueRevive(); }
-  });
+  audioClockSample = {ctx:null, time:-1, at:0};
+  audioLastResumeAt = 0;
+  unlockAudio(); /* 再開＋BGMをフェードインで戻す */
+  scheduleAudioUnlockRetries();
 }
 /* アプリを離れている間は止める。音声も自分で止めておくと、
    戻ったときに「中断」状態で固まらず再開しやすい */
 function audioPageHidden(){
   audioWentAway = true;
-  audioReviving = false;
-  audioReviveSeq++; /* 進行中の復活試行を打ち切る */
   stopBgm();
+  audioClockSample = {ctx:null, time:-1, at:0};
   if(audioCtx && audioCtx.state === "running"){
     try{
-      var p = audioCtx.suspend();
-      if(p && p.catch) p.catch(function(){});
+      var pr = audioCtx.suspend();
+      if(pr && pr.catch) pr.catch(function(){});
     }catch(e){}
   }
 }
@@ -1984,15 +1933,84 @@ document.addEventListener("visibilitychange", function(){
   else reviveAudioOnReturn();
 });
 window.addEventListener("pagehide", audioPageHidden);
+/* 見張り：1秒ごとに音の時計が進んでいるか確かめる。
+   runningなのに約2秒進んでいなければ固まりとみなし、
+   まず止めて再開し直す（これで直る端末が多い）。
+   それでも進まなければ audioZombie を立て、次の操作の中で
+   音声を作り直す。あわせて、止まったままの音声の再開と、
+   いつの間にか止まっていたBGMの再開もここで拾う */
+var audioWatchdogTick = 0;
+setInterval(function(){
+  audioWatchdogTick++;
+  if(document.hidden || (!sfxEnabled && !bgmEnabled) || !audioCtx){
+    audioClockSample = {ctx:null, time:-1, at:0};
+    return;
+  }
+  var ctx = audioCtx, now = Date.now();
+  if(ctx.state !== "running"){
+    audioClockSample = {ctx:null, time:-1, at:0};
+    /* 固まり判定は時計が実際に進むまで解かない。止めて再開する
+       対処の途中で判定を解くと、進まないまま戻ってきたときに
+       操作での作り直しに辿り着けなくなるため */
+    /* 一度鳴ったことがあるなら、割り込みが終わった頃に
+       操作なしでも再開できることがあるので時々試す */
+    if(audioEverUnlocked && audioWatchdogTick % 3 === 0){
+      audioLastResumeAt = 0;
+      ensureAudioContext();
+    }
+    return;
+  }
+  if(audioClockSample.ctx !== ctx
+     || ctx.currentTime > audioClockSample.time + 0.05){
+    audioClockSample = {ctx:ctx, time:ctx.currentTime, at:now};
+    audioZombie = false; audioZombieFixTried = false;
+  }else if(now - audioClockSample.at > 1800 && !audioZombie){
+    audioZombie = true;
+    if(!audioZombieFixTried){
+      audioZombieFixTried = true;
+      /* 止めて再開し直す。約束が返らなくても止まらないよう
+         時間でも再開を試す。直れば時計が進み始め、
+         上の分岐で固まり判定が解ける */
+      var resumed = false;
+      var doResume = function(){
+        if(resumed || audioCtx !== ctx) return;
+        resumed = true;
+        audioLastResumeAt = 0;
+        try{
+          var rp = ctx.resume();
+          if(rp && rp.catch) rp.catch(function(){});
+        }catch(e){}
+      };
+      setTimeout(doResume, 700);
+      try{
+        var sp = ctx.suspend();
+        if(sp && sp.then) sp.then(doResume).catch(doResume);
+        else doResume();
+      }catch(e){ doResume(); }
+    }
+  }
+  /* 曲の取得・デコードが長く固まっていたら合成曲に切り替える */
+  if(bgmEnabled && bgmLoading && bgmLoadingSince
+     && now - bgmLoadingSince > 35000){
+    bgmGen++; bgmLoading = false;
+    bgmUseSynthFallback = true;
+    startSynthBgm();
+    return;
+  }
+  /* BGMがONなのに鳴っていない（曲の終わりを取りこぼした等）
+     ときは再開する。開始直後の連打にならないよう間隔を空ける */
+  if(bgmEnabled && !audioZombie && !bgmIsPlaying()
+     && now - bgmLastStartAt > 3000) startBgm();
+}, 1000);
 /* 最初の操作で解禁する。ボタンでなくても、画面のどこを触っても、
    スクロールを始めても効くよう、捕捉フェーズで全部拾う。
    iOSでは pointerdown / touchstart だけでは解禁できないことが
    あり、スクロールに移ると click も来ないので、touchmove /
    pointermove（指が動いている間）・touchend / pointerup /
    キャンセル系・スクロール開始まで含めて、触れている間
-   何度でも試せるようにする */
+   何度でも再開を試せるようにする（作り直しはしない） */
 function audioNeedsUnlock(){
-  return !audioCtx || audioCtx.state !== "running"
+  return !audioCtx || audioCtx.state !== "running" || audioZombie
     || (bgmEnabled && !bgmIsPlaying());
 }
 /* 操作の直後は端末側の「操作した」判定が少しの間残るので、
@@ -2014,41 +2032,23 @@ function scheduleAudioUnlockRetries(){
   }, 400);
 }
 /* allowRebuild: 指が触れている操作（タッチ・クリック等）なら真。
+   固まりが確かめられたときだけ、その操作の中で音声を作り直す。
+   捕捉フェーズで走るので、この直後のタップ音は新しい音声で鳴る。
    慣性スクロールやホイールだけのときは偽で、再開の試行だけにする */
 function handleAudioGesture(allowRebuild){
-  if(audioRevivePending){
-    /* 戻ってきたとき自動で復活できなかった分を、操作の中で
-       音声を作り直して確実に戻す。BGMはフェードインで始まる */
-    audioRevivePending = false;
-    audioReviveSeq++; /* 自動復活の試行を打ち切る */
+  if(!sfxEnabled && !bgmEnabled) return;
+  if(allowRebuild && audioZombie){
     var ctx = rebuildAudioContext();
     if(ctx){
       playSilentBuffer(ctx);
       if(bgmEnabled) startBgm();
     }
     scheduleAudioUnlockRetries();
-  }else if(audioNeedsUnlock()){
-    /* 読み込み時に作って止められたままの音声は、スクロール開始の
-       タッチでは再開（resume）が空振りすることがある（タップなら
-       通る）。操作の中で音声そのものを作り直すと、その瞬間の
-       「触った」判定で最初から鳴る状態になりやすいので、
-       止まったままのときはまず作り直して試す。
-       曲のバイト列は覚えたままなので、作り直しても取得し直しには
-       ならない。繰り返し作り直して読み込みを邪魔しないよう、
-       間隔と回数に上限を付ける（上限後は今まで通り再開を試す） */
-    var now = Date.now();
-    if(allowRebuild && audioCtx && audioCtx.state !== "running"
-       && audioRebuildTries < 3 && now - lastAudioRebuildAt > 700){
-      audioRebuildTries++;
-      lastAudioRebuildAt = now;
-      var fresh = rebuildAudioContext();
-      if(fresh){
-        playSilentBuffer(fresh);
-        if(bgmEnabled) startBgm();
-      }
-    }else{
-      unlockAudio();
-    }
+    return;
+  }
+  if(audioNeedsUnlock()){
+    audioLastResumeAt = 0; /* 操作の中の再開は間隔制限を通さない */
+    unlockAudio();
     scheduleAudioUnlockRetries();
   }
 }
@@ -2059,15 +2059,14 @@ function handleAudioGesture(allowRebuild){
     {passive:true, capture:true});
 });
 /* 指を滑らせている間（スクロール中）も解禁を試す。
-   連打にならないよう間隔を空けるが、復活待ちのときは
-   間隔を空けずにすぐ拾う。マウスのただの移動は除く */
+   連打にならないよう間隔を空ける。マウスのただの移動は除く */
 var lastAudioMoveAt = 0;
 function handleAudioMove(e){
   if(e.type === "pointermove" && e.pointerType === "mouse"
      && !e.buttons) return;
-  if(!audioRevivePending && !audioNeedsUnlock()) return;
+  if(!audioNeedsUnlock()) return;
   var now = Date.now();
-  if(!audioRevivePending && now - lastAudioMoveAt < 200) return;
+  if(now - lastAudioMoveAt < 200) return;
   lastAudioMoveAt = now;
   handleAudioGesture(true);
 }
@@ -2082,7 +2081,7 @@ function handleAudioMove(e){
    連打にならないよう間隔を空ける */
 var lastAudioPrimeAt = 0;
 function primeAudioThrottled(){
-  if(!audioRevivePending && !audioNeedsUnlock()) return;
+  if(!audioNeedsUnlock()) return;
   var now = Date.now();
   if(now - lastAudioPrimeAt < 300) return;
   lastAudioPrimeAt = now;
@@ -3680,8 +3679,8 @@ function updateSettingsUI(){
   document.getElementById("set-bgm-toggle")
     .setAttribute("aria-checked", String(!!bgmEnabled));
   document.getElementById("set-bgm-note").textContent = bgmEnabled
-    ? "ONだよ。落ち着いたジャズ系フリーBGM 6曲が、小さい音量で流れるよ。曲が終わるか引っ張って更新すると次の曲に進むよ"
-    : "OFFだよ。ONにすると、落ち着いたジャズ系フリーBGM 6曲が小さい音量で流れるよ";
+    ? "ONだよ。落ち着いたジャズ系フリーBGM 11曲が、小さい音量で流れるよ。曲が終わるか引っ張って更新すると次の曲に進むよ"
+    : "OFFだよ。ONにすると、落ち着いたジャズ系フリーBGM 11曲が小さい音量で流れるよ";
 
   document.querySelectorAll("[data-theme-pref]").forEach(function(b){
     var on = b.getAttribute("data-theme-pref") === themePref;
@@ -3776,6 +3775,7 @@ document.getElementById("set-sfx-toggle").addEventListener("click", function(){
     setSfxEnabled(false);
   }else{
     setSfxEnabled(true);
+    audioLastResumeAt = 0; /* スイッチ操作の中なので再開を必ず通す */
     ensureAudio();
     playSfx("heartAdd");    /* ONになったら、試しの音で知らせる */
   }
@@ -3786,6 +3786,7 @@ document.getElementById("set-sfx-test").addEventListener("click", function(){
     toast("効果音がOFFだよ。上のスイッチでONにしてね。");
     return;
   }
+  audioLastResumeAt = 0;
   ensureAudio();
   /* 引っ張って更新の音をそのまま試せる：ポン→ポッ */
   playPullPop();
