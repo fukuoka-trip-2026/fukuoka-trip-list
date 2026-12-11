@@ -11,7 +11,7 @@
 <!-- 公開のたびに app-version を更新すること（版の目印）。
      開いたまま勝手に再読み込みはしない。更新は開き直しと
      下に引っ張って更新だけ。 -->
-<meta name="app-version" content="202612120300">
+<meta name="app-version" content="202612120400">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -772,7 +772,7 @@ html,body{overscroll-behavior-y:contain}
   <main id="list"></main>
 
   <footer>
-    2026年12月11日時点の共有リストをもとに作成。営業時間・料金は目安で、年末年始（12/30〜1/2）の休業・短縮の注意書きは各カードに付けているよ（赤＝公式に休業明記など、黄色＝休みの可能性高・推測含む）。最終確認は出発前にマップや公式でしてね。公式サイト・SNSのボタンは、公式と確認できたお店だけに付けている。写真は、その店・場所だと確認できた104件に付けていて、カードの小さい写真と開いたときの写真は基本は別の写真にしている。出典は、各カードを開いたところの「写真の出典」リンクから見られるよ。確認できなかった6件は、別の店の写真を載せないよう写真なし（ジャンルの絵文字表示）にしている。
+    営業時間・料金は目安だよ。出発前にマップや公式で確認してね。
   </footer>
 </div>
 
@@ -781,25 +781,25 @@ html,body{overscroll-behavior-y:contain}
     <div class="grab" aria-hidden="true"></div>
     <button type="button" class="sheet-close" id="geo-close-x" aria-label="閉じる">✕</button>
     <h2 id="geo-sheet-title">📍 位置情報の使い方を選んでね</h2>
-    <p>現在地から近い順に並べるために位置情報を使うよ。現在地はこのページの中だけで使って、どこにも送信・保存しないよ。選び直しや停止は、あとから「📍 近い順」をもう一度タップ（長押しでもOK）してね。</p>
+    <p>現在地はこのページの中だけで使うよ。変更・停止は「📍 近い順」を再タップしてね。</p>
     <button type="button" class="geo-opt" data-geo-mode="once">
       <span class="geo-ico" aria-hidden="true">📌</span>
-      <span><strong>今1回だけ</strong><small>今いる場所を1回だけ調べて、近い順に並べる。移動したら「近い順」を再タップして選び直してね。</small></span>
+      <span><strong>今1回だけ</strong><small>今の場所で近い順に並べる</small></span>
     </button>
     <button type="button" class="geo-opt" data-geo-mode="watch">
       <span class="geo-ico" aria-hidden="true">🚶</span>
-      <span><strong>ページを開いている間ずっと</strong><small>歩きながら距離と順番が自動で更新される。ページを閉じれば止まるよ。</small></span>
+      <span><strong>ページを開いている間ずっと</strong><small>歩きながら自動で更新。閉じれば止まる</small></span>
     </button>
     <button type="button" class="geo-opt" data-geo-mode="always">
       <span class="geo-ico" aria-hidden="true">⭐</span>
-      <span><strong>今後ずっと</strong><small>次にこのページを開いたときも、自動で現在地から近い順になる。いつでも「止める」で解除できるよ。</small></span>
+      <span><strong>今後ずっと</strong><small>次に開いたときも自動で近い順</small></span>
     </button>
     <button type="button" class="geo-opt" id="geo-stop" hidden>
       <span class="geo-ico" aria-hidden="true">🛑</span>
-      <span><strong>位置情報を止める</strong><small>近い順をやめて、保存した「今後ずっと」も解除するよ。</small></span>
+      <span><strong>位置情報を止める</strong><small>近い順をやめる</small></span>
     </button>
     <button type="button" class="cancel" id="geo-cancel">やめる</button>
-    <p class="fine">選んだあと、端末やブラウザ側でも許可の確認が出ることがあるよ。その画面でも「1回だけ」「使用中のみ」などを選べるよ。</p>
+    <p class="fine">端末側でも許可の確認が出ることがあるよ。</p>
   </div>
 </div>
 
@@ -815,7 +815,7 @@ html,body{overscroll-behavior-y:contain}
     <div class="grab" aria-hidden="true"></div>
     <button type="button" class="sheet-close" id="install-close-x" aria-label="閉じる">✕</button>
     <h2 id="install-title">📱 ホーム画面に追加しよう</h2>
-    <p>追加すると、ホーム画面に「福岡旅行」のアイコンが出て、アプリみたいにすぐ開けるよ。iPhoneの人は下の手順でOK。LINEやInstagramの中で開いているときは、まずSafariで開いてね。</p>
+    <p>iPhoneの人は下の手順でOK。LINEやInstagramの中なら、まずSafariで開いてね。</p>
     <button type="button" class="install-do" id="install-do" hidden>アプリとして追加する</button>
     <ol class="install-steps">
       <li>Safari画面の下、アドレスバーの左側にあるメニュー<strong>（≡）</strong>をタップ</li>
@@ -824,7 +824,7 @@ html,body{overscroll-behavior-y:contain}
       <li>下の方に出てくる<strong>「ホーム画面に追加」</strong>をタップ</li>
       <li>右上の<strong>「追加」</strong>をタップしたら完了。ホーム画面のアイコンから開いてね。</li>
     </ol>
-    <p class="install-sub">Androidの人は、Chromeの右上の「⋮」メニューから「アプリをインストール」または「ホーム画面に追加」を選んでね。</p>
+    <p class="install-sub">AndroidはChromeの「⋮」から「ホーム画面に追加」を選んでね。</p>
     <button type="button" class="cancel" id="install-cancel">閉じる</button>
   </div>
 </div>
@@ -924,7 +924,7 @@ html,body{overscroll-behavior-y:contain}
         <small id="set-bgm-note">ジャズ系11曲</small></span>
         <button type="button" class="set-toggle" id="set-bgm-toggle" role="switch" aria-checked="false" aria-label="BGM"></button>
       </div>
-      <p class="set-note">マナーモード中は鳴らないよ。</p>
+      <p class="set-note" id="set-audio-note">マナーモード・他の音楽／通話中は鳴らないよ。</p>
       <button type="button" class="set-wide" id="set-sfx-test">🔊 試しに鳴らす</button>
     </section>
 
@@ -950,14 +950,14 @@ html,body{overscroll-behavior-y:contain}
     <div class="grab" aria-hidden="true"></div>
     <button type="button" class="sheet-close" id="name-close-x" aria-label="閉じる">✕</button>
     <h2 id="name-title">👤 お名前を教えてください</h2>
-    <p id="name-desc">♡を付けると「〇〇さんが登録」と表示され、旅行メンバーみんなで共有されます。お名前はこの端末に保存されるので、入力は最初の一回だけです。あとから変更もできます。</p>
+    <p id="name-desc">♡に表示される名前だよ。あとから変更もできるよ。</p>
     <p id="name-migrate-note" hidden></p>
     <label class="name-label" for="name-input">お名前（みんなの画面に表示されます）</label>
     <input id="name-input" class="name-input" type="text" maxlength="20" placeholder="例：ゴリラ" autocomplete="nickname" enterkeyhint="done">
     <p class="name-error" id="name-error" hidden>お名前を入力してください。</p>
     <button type="button" class="install-do" id="name-save">この名前で始める</button>
     <button type="button" class="cancel" id="name-cancel">やめる</button>
-    <p class="fine">登録した♡は、自分で付けたものだけ外せます。ほかの人の登録は外せません。</p>
+    <p class="fine">外せるのは自分の♡だけだよ。</p>
   </div>
 </div>
 
@@ -1194,6 +1194,31 @@ var audioLastResumeAt = 0;
    そのため、音声を作るときだけでなく、再開・再生・操作・
    復帰のたびにここで再適用する（既に ambient なら何も
    しないので、鳴っている音に影響はない） */
+/* 他の音楽・通話を邪魔しないための停止状態。
+   開いた時点で既に音のセッションが使われている／割り込まれている、
+   または再生中に通話などで割り込まれたら、効果音もBGMも止めて
+   そのままにし、勝手には再開しない（ambient なので他の音を
+   止めたり小さくしたりもしない）。再開は設定画面でスイッチを
+   ONにし直すか「試しに鳴らす」をタップしたときだけ。 */
+var audioExternalHold = false;
+function audioSessionState(){
+  try{ return navigator.audioSession ? navigator.audioSession.state : ""; }
+  catch(e){ return ""; }
+}
+function setAudioExternalHold(){
+  if(audioExternalHold) return;
+  audioExternalHold = true;
+  audioUnlocked = false;
+  if(typeof bgmGen === "number" && typeof stopBgm === "function") stopBgm();
+  if(typeof updateSettingsUI === "function") updateSettingsUI();
+}
+function clearAudioExternalHold(){ audioExternalHold = false; }
+/* まだこのページが何も鳴らしていない時点でセッションが
+   active / interrupted なら、他の音楽・通話が流れているとみなす */
+function detectExternalAudioAtOpen(){
+  var st = audioSessionState();
+  if(st === "interrupted" || st === "active") setAudioExternalHold();
+}
 function applyAmbientAudioSession(){
   try{
     var session = navigator.audioSession;
@@ -1202,17 +1227,22 @@ function applyAmbientAudioSession(){
   }catch(e){}
 }
 applyAmbientAudioSession();
-/* 端末側で種類が戻された瞬間にも、すぐ ambient に戻す */
+detectExternalAudioAtOpen();
+/* 端末側で種類が戻された瞬間にも、すぐ ambient に戻す。
+   通話などで割り込まれたらアプリ音声を止め、勝手に再開しない */
 try{
   if(navigator.audioSession
      && navigator.audioSession.addEventListener)
-    navigator.audioSession.addEventListener("statechange",
-      applyAmbientAudioSession);
+    navigator.audioSession.addEventListener("statechange", function(){
+      if(audioSessionState() === "interrupted") setAudioExternalHold();
+      applyAmbientAudioSession();
+    });
 }catch(e){}
 function ensureAudioContext(){
   /* 作る前・再開する前・鳴らす前に毎回 ambient を再適用する。
      操作の中で呼ばれたときは、その操作のうちに効く */
   applyAmbientAudioSession();
+  if(audioExternalHold) return null;
   if(document.hidden) return null;
   try{
     if(audioCtx && audioCtx.state === "closed"){
@@ -1251,7 +1281,10 @@ function ensureAudioContext(){
          作り直した後の古い音声からの通知は無視する */
       ctx.onstatechange = function(){
         if(audioCtx !== ctx) return;
-        if(ctx.state === "running"){
+        if(ctx.state === "interrupted"){
+          /* 通話・他のアプリに割り込まれたら止めて再開しない */
+          setAudioExternalHold();
+        }else if(ctx.state === "running"){
           /* 割り込み明け等で種類が戻されていたら、鳴り出す前に戻す */
           applyAmbientAudioSession();
           audioUnlocked = true;
@@ -1263,11 +1296,14 @@ function ensureAudioContext(){
         }
       };
     }
+    if(audioCtx.state === "interrupted"){
+      setAudioExternalHold();
+      return null;
+    }
     if(audioCtx.state === "running"){
       audioUnlocked = true;
       audioEverUnlocked = true;
-    }else if(audioCtx.state === "suspended"
-             || audioCtx.state === "interrupted"){
+    }else if(audioCtx.state === "suspended"){
       /* resume の連打は端末側で空振りの元になるので少し間隔を空ける。
          ただし操作の中からの呼び出しは常に通す（呼び出し側で
          audioLastResumeAt を戻してから呼ぶ） */
@@ -1364,7 +1400,7 @@ function sfxNoise(o){
   }catch(e){ return 0; }
 }
 function playSfx(name, arg){
-  if(!sfxEnabled) return 0;
+  if(!sfxEnabled || audioExternalHold) return 0;
   switch(name){
     case "tap":       return sfxTone(640, 880, 0.07, 0, 0.065, "triangle");
     case "select":    return sfxTone(740, 990, 0.06, 0, 0.055, "triangle");
@@ -1646,7 +1682,7 @@ function bgmScheduler(){
 }
 /* 合成曲の再生（実曲を取得できないときのフォールバック） */
 function startSynthBgm(){
-  if(!bgmEnabled || document.hidden) return;
+  if(!bgmEnabled || document.hidden || audioExternalHold) return;
   /* 既に鳴らす準備ができていても、止まっている音声を再開できるよう
      先に ensureAudioContext を通す（タップで再開する） */
   var ctx = ensureAudioContext();
@@ -1805,7 +1841,7 @@ function playBgmBuffer(ctx, buffer, idx){
 function attemptBgmTrack(gen, triesLeft){
   var idx = bgmTrackIndex, ctx = audioCtx;
   loadBgmBytes(idx).then(function(bytes){
-    if(gen !== bgmGen || !bgmEnabled || document.hidden) return null;
+    if(gen !== bgmGen || !bgmEnabled || document.hidden || audioExternalHold) return null;
     return decodeBgmBytes(ctx, bytes).catch(function(){
       var err = new Error("bgm decode audio failed");
       err.bgmSkip = true;
@@ -1813,7 +1849,7 @@ function attemptBgmTrack(gen, triesLeft){
     });
   }).then(function(buffer){
     if(!buffer) return; /* 止められた分。状態は止めた側が持っている */
-    if(gen !== bgmGen || !bgmEnabled || document.hidden) return;
+    if(gen !== bgmGen || !bgmEnabled || document.hidden || audioExternalHold) return;
     if(bgmTrackOffset >= buffer.duration - 0.75){
       /* 前回、曲の終わり際で止まっていたら次の曲から */
       advanceBgmTrack();
@@ -1830,7 +1866,7 @@ function attemptBgmTrack(gen, triesLeft){
       startSynthBgm();
     }
   }).catch(function(err){
-    if(gen !== bgmGen || !bgmEnabled || document.hidden) return;
+    if(gen !== bgmGen || !bgmEnabled || document.hidden || audioExternalHold) return;
     if(err && err.bgmSkip && triesLeft > 1){
       /* その曲だけ取れない・壊れている場合は次の曲を試す */
       advanceBgmTrack();
@@ -1844,7 +1880,7 @@ function attemptBgmTrack(gen, triesLeft){
   });
 }
 function startBgm(){
-  if(!bgmEnabled || document.hidden) return;
+  if(!bgmEnabled || document.hidden || audioExternalHold) return;
   /* 既に鳴らす準備ができていても、止まっている音声を再開できるよう
      先に ensureAudioContext を通す（タップで再開する） */
   var ctx = ensureAudioContext();
@@ -1897,6 +1933,8 @@ function setBgmEnabled(on){
   bgmEnabled = !!on;
   try{ localStorage.setItem(BGM_KEY, bgmEnabled ? "1" : "0"); }catch(e){}
   if(bgmEnabled){
+    /* スイッチをONにした本人の操作なので、停止状態を解く */
+    clearAudioExternalHold();
     /* ONにし直したら、合成曲に落ちていた場合も実曲を試し直す */
     bgmUseSynthFallback = false;
     audioLastResumeAt = 0; /* スイッチ操作の中なので再開を必ず通す */
@@ -1910,7 +1948,7 @@ function setBgmEnabled(on){
    無音の短いバッファを流すのは、iOSで解禁を確実にする定番の手。
    マナーモードを突破する仕掛けではないので、消音中は無音のまま */
 function unlockAudio(){
-  if(document.hidden) return null;
+  if(document.hidden || audioExternalHold) return null;
   if(!sfxEnabled && !bgmEnabled) return null;
   var ctx = ensureAudioContext();
   if(!ctx) return null;
@@ -1950,6 +1988,8 @@ function rebuildAudioContext(){
 }
 function reviveAudioOnReturn(){
   if(document.hidden) return;
+  if(audioSessionState() === "interrupted") setAudioExternalHold();
+  if(audioExternalHold){ audioWentAway = false; return; }
   if(!sfxEnabled && !bgmEnabled){ audioWentAway = false; return; }
   audioWentAway = false;
   audioClockSample = {ctx:null, time:-1, at:0};
@@ -1991,6 +2031,10 @@ setInterval(function(){
   /* 鳴っている最中に端末側で種類が戻されても、1秒以内に
      ambient へ戻して消音スイッチに従わせる */
   applyAmbientAudioSession();
+  if(audioExternalHold){
+    audioClockSample = {ctx:null, time:-1, at:0};
+    return;
+  }
   var ctx = audioCtx, now = Date.now();
   if(ctx.state !== "running"){
     audioClockSample = {ctx:null, time:-1, at:0};
@@ -2056,6 +2100,7 @@ setInterval(function(){
    キャンセル系・スクロール開始まで含めて、触れている間
    何度でも再開を試せるようにする（作り直しはしない） */
 function audioNeedsUnlock(){
+  if(audioExternalHold) return false;
   return !audioCtx || audioCtx.state !== "running" || audioZombie
     || (bgmEnabled && !bgmIsPlaying());
 }
@@ -2082,6 +2127,7 @@ function scheduleAudioUnlockRetries(){
    捕捉フェーズで走るので、この直後のタップ音は新しい音声で鳴る。
    慣性スクロールやホイールだけのときは偽で、再開の試行だけにする */
 function handleAudioGesture(allowRebuild){
+  if(audioExternalHold) return;
   if(!sfxEnabled && !bgmEnabled) return;
   /* 音が既に鳴っていて解禁が不要なときも、操作のうちに
      ambient を再適用する。種類の設定は操作の中で行うと
@@ -2347,8 +2393,8 @@ function openNameSheet(){
   document.getElementById("name-save").textContent = changing
     ? "この名前に変更する" : "この名前で始める";
   document.getElementById("name-desc").textContent = changing
-    ? "変更すると、これから付ける♡は新しいお名前で表示されます。すでに登録した♡の表示名は変わりませんが、この端末からは引き続き外せます。"
-    : "♡を付けると「〇〇さんが登録」と表示され、旅行メンバーみんなで共有されます。お名前はこの端末に保存されるので、入力は最初の一回だけです。あとから変更もできます。";
+    ? "これから付ける♡は新しい名前で表示されるよ。登録済みの♡もこの端末から外せるよ。"
+    : "♡に表示される名前だよ。あとから変更もできるよ。";
   var localN = migrated ? 0
     : Object.keys(favs).filter(function(k){ return favs[k]; }).length;
   var note = document.getElementById("name-migrate-note");
@@ -2711,7 +2757,6 @@ function cardHtml(d){
   var open = !!openSet[d.id];
   var rating = (d.r && d.r!=="評価なし")
     ? '<span><span class="star">★</span> '+esc(d.r)+'</span>' : "";
-  var price = (d.p && d.p!=="不明") ? '<span>'+esc(d.p)+'</span>' : "";
   var warn = d.c ? '<span class="warn">⚠ 要確認</span>' : "";
   var dist = geoPos ? '<span class="dist">📍 '+distLabel(d)+'</span>' : "";
   var area = esc(d.a) + (d.d ? "（"+esc(d.d)+"）" : "");
@@ -2821,7 +2866,7 @@ function render(){
       return dd!==0 ? dd : (parseFloat(b.r)||0)-(parseFloat(a.r)||0);
     });
     list.innerHTML = '<section><div class="sec-head"><h2>📍 現在地から近い順</h2><span class="cnt">'+items.length+'件</span></div>'
-      + '<p style="margin:0 2px 12px;color:var(--sub);font-size:14.5px;font-weight:700">距離は現在地から各お店の場所までの直線距離だよ。「（目安）」は住所・地名からのおおよその場所、「距離不明」は場所を特定できなかった候補で後ろに回しているよ。行き方は各カードのGoogleマップで確認してね。</p>'
+      + '<p style="margin:0 2px 12px;color:var(--sub);font-size:14.5px;font-weight:700">距離は直線距離だよ。「（目安）」はおおよその場所。</p>'
       + items.map(cardHtml).join("") + '</section>';
   } else if(state.sort==="rating"){
     items = items.slice().sort(function(a,b){
@@ -2839,7 +2884,7 @@ function render(){
        その中での新しい順になる */
     items = items.slice().sort(function(a,b){ return b.id - a.id; });
     list.innerHTML = '<section><div class="sec-head"><h2>🆕 新しい順</h2><span class="cnt">'+items.length+'件</span></div>'
-      + '<p style="margin:0 2px 12px;color:var(--sub);font-size:14.5px;font-weight:700">最近追加された候補から順に並んでいるよ。ジャンルやエリアで絞ると、その中での新しい順になるよ。</p>'
+      + '<p style="margin:0 2px 12px;color:var(--sub);font-size:14.5px;font-weight:700">最近追加された順だよ。</p>'
       + items.map(cardHtml).join("") + '</section>';
   } else {
     var html = "";
@@ -2959,7 +3004,7 @@ document.getElementById("geo-sheet").addEventListener("click", function(e){
   if(e.target===this) closeGeoSheet();
 });
 document.addEventListener("keydown", function(e){
-  if(e.key==="Escape"){ closeGeoSheet(); closeLightbox(); closeInstallSheet(); cancelNameSheet(); }
+  if(e.key==="Escape"){ closeGeoSheet(); closeLightbox(); closeInstallSheet(); cancelNameSheet(); if(typeof closeSettings==="function") closeSettings(); }
 });
 document.getElementById("geo-status").addEventListener("click", function(e){
   var btn = e.target.closest("[data-geo-action]");
@@ -3193,7 +3238,7 @@ refreshInstallBtn();
      Service Worker（sw.js、相対パス）を登録してプッシュ購読を作り、
      共有用Apps Scriptへ購読を登録する。アプリを閉じている間も
      スマホにポップアップ通知が届く。OFFで購読解除も送る。
-     sw.js自体（push表示／タップでアプリを開く）は data:application/javascript;base64,Lyog56aP5bKh5peF6KGMIOODl+ODg+OCt+ODpemAmuefpeeUqCBTZXJ2aWNlIFdvcmtlcuOAggogICDlhazplovmmYLjga/jg6rjg53jgrjjg4jjg6rjga7jg6vjg7zjg4jvvIhpbmRleC5odG1sIOOBqOWQjOOBmOWgtOaJgO+8ieOBqyBzdy5qcyDjgajjgZfjgabnva7jgY/jgIIKICAgaU9T44Gv6YCa55+l44Gr44CMZnJvbSDnpo/lsqHml4XooYzjgI3vvIjjgqLjg5fjg6rlkI3vvInjgpLoh6rli5Xjgafku5jjgZHjgovjga7jgafjgIEKICAg44K/44Kk44OI44Or44Gv44Ki44OX44Oq5ZCN44KS57mw44KK6L+U44GV44Ga55+t44GE6KaL5Ye644GX44Gr44GZ44KLCiAgIO+8iOS+izrjgIzjgqLjg4Pjg5fjg4fjg7zjg4jjgI3jgIzmlrDjgZfjgYTlgJnoo5zjgI3jgIzjgb/jgpPjgarjga7imaHjgI3vvInjgIIKICAg6YCB5L+h5YG044GM5pen44K/44Kk44OI44Or77yI44Ki44OX44Oq5ZCN77yJ44KS6YCB44Gj44Gm44GN44Gf5aC05ZCI44KC6KaL5Ye644GX44Gr55u044GZ44CCICovCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigncHVzaCcsIGZ1bmN0aW9uIChldmVudCkgewogIHZhciBkYXRhID0ge307CiAgdHJ5IHsgZGF0YSA9IGV2ZW50LmRhdGEgPyBldmVudC5kYXRhLmpzb24oKSA6IHt9OyB9IGNhdGNoIChlKSB7IGRhdGEgPSB7IGJvZHk6IGV2ZW50LmRhdGEgPyBldmVudC5kYXRhLnRleHQoKSA6ICcnIH07IH0KICB2YXIgdGl0bGUgPSBkYXRhLnRpdGxlIHx8ICfjgYrnn6XjgonjgZsnOwogIGlmICh0aXRsZSA9PT0gJ+emj+WyoeaXheihjCDlgJnoo5zjg6rjgrnjg4gnIHx8IHRpdGxlID09PSAn56aP5bKh5peF6KGMJykgdGl0bGUgPSAn44GK55+l44KJ44GbJzsKICB2YXIgb3B0aW9ucyA9IHsKICAgIGJvZHk6IGRhdGEuYm9keSB8fCAnJywKICAgIGljb246ICdhcHBsZS10b3VjaC1pY29uLnBuZycsCiAgICBiYWRnZTogJ2FwcGxlLXRvdWNoLWljb24ucG5nJywKICAgIGRhdGE6IHsgdXJsOiBkYXRhLnVybCB8fCAnLi8nIH0KICB9OwogIGV2ZW50LndhaXRVbnRpbChzZWxmLnJlZ2lzdHJhdGlvbi5zaG93Tm90aWZpY2F0aW9uKHRpdGxlLCBvcHRpb25zKSk7Cn0pOwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ25vdGlmaWNhdGlvbmNsaWNrJywgZnVuY3Rpb24gKGV2ZW50KSB7CiAgZXZlbnQubm90aWZpY2F0aW9uLmNsb3NlKCk7CiAgdmFyIHVybCA9IChldmVudC5ub3RpZmljYXRpb24uZGF0YSAmJiBldmVudC5ub3RpZmljYXRpb24uZGF0YS51cmwpIHx8ICcuLyc7CiAgZXZlbnQud2FpdFVudGlsKGNsaWVudHMubWF0Y2hBbGwoeyB0eXBlOiAnd2luZG93JywgaW5jbHVkZVVuY29udHJvbGxlZDogdHJ1ZSB9KS50aGVuKGZ1bmN0aW9uIChsaXN0KSB7CiAgICBmb3IgKHZhciBpID0gMDsgaSA8IGxpc3QubGVuZ3RoOyBpKyspIHsKICAgICAgaWYgKCdmb2N1cycgaW4gbGlzdFtpXSkgcmV0dXJuIGxpc3RbaV0uZm9jdXMoKTsKICAgIH0KICAgIGlmIChjbGllbnRzLm9wZW5XaW5kb3cpIHJldHVybiBjbGllbnRzLm9wZW5XaW5kb3codXJsKTsKICB9KSk7Cn0pOwo= が正本で、
+     sw.js自体（push表示／タップでアプリを開く）は data:application/javascript;base64,Lyog56aP5bKh5peF6KGMIOODl+ODg+OCt+ODpemAmuefpeeUqCBTZXJ2aWNlIFdvcmtlcuOAggogICDlhazplovmmYLjga/jg6rjg53jgrjjg4jjg6rjga7jg6vjg7zjg4jvvIhpbmRleC5odG1sIOOBqOWQjOOBmOWgtOaJgO+8ieOBqyBzdy5qcyDjgajjgZfjgabnva7jgY/jgIIKICAgaU9T44Gv6YCa55+l44Gr44CMZnJvbSDnpo/lsqHml4XooYzjgI3vvIjjgqLjg5fjg6rlkI3vvInjgpLoh6rli5Xjgafku5jjgZHjgovjga7jgafjgIEKICAg44K/44Kk44OI44Or44Gv44Ki44OX44Oq5ZCN44KS57mw44KK6L+U44GV44Ga55+t44GE6KaL5Ye644GX44Gr44GZ44KLCiAgIO+8iOS+izrjgIzjgqLjg4Pjg5fjg4fjg7zjg4jjgI3jgIzmlrDjgZfjgYTlgJnoo5zjgI3jgIzjgb/jgpPjgarjga7imaHjgI3vvInjgIIKICAg6YCB5L+h5YG044GM5pen44K/44Kk44OI44Or77yI44Ki44OX44Oq5ZCN77yJ44KS6YCB44Gj44Gm44GN44Gf5aC05ZCI44KC6KaL5Ye644GX44Gr55u044GZ44CCICovCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigncHVzaCcsIGZ1bmN0aW9uIChldmVudCkgewogIHZhciBkYXRhID0ge307CiAgdHJ5IHsgZGF0YSA9IGV2ZW50LmRhdGEgPyBldmVudC5kYXRhLmpzb24oKSA6IHt9OyB9IGNhdGNoIChlKSB7IGRhdGEgPSB7IGJvZHk6IGV2ZW50LmRhdGEgPyBldmVudC5kYXRhLnRleHQoKSA6ICcnIH07IH0KICB2YXIgdGl0bGUgPSBkYXRhLnRpdGxlIHx8ICfjgYrnn6XjgonjgZsnOwogIGlmICh0aXRsZSA9PT0gJ+emj+WyoeaXheihjCDlgJnoo5zjg6rjgrnjg4gnIHx8IHRpdGxlID09PSAn56aP5bKh5peF6KGMJykgdGl0bGUgPSAn44GK55+l44KJ44GbJzsKICB2YXIgb3B0aW9ucyA9IHsKICAgIGJvZHk6IGRhdGEuYm9keSB8fCAnJywKICAgIGljb246ICdhc3NldHMvaWNvbnMvYXBwbGUtdG91Y2gtaWNvbi5wbmcnLAogICAgYmFkZ2U6ICdhc3NldHMvaWNvbnMvYXBwbGUtdG91Y2gtaWNvbi5wbmcnLAogICAgZGF0YTogeyB1cmw6IGRhdGEudXJsIHx8ICcuLycgfQogIH07CiAgZXZlbnQud2FpdFVudGlsKHNlbGYucmVnaXN0cmF0aW9uLnNob3dOb3RpZmljYXRpb24odGl0bGUsIG9wdGlvbnMpKTsKfSk7CnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignbm90aWZpY2F0aW9uY2xpY2snLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBldmVudC5ub3RpZmljYXRpb24uY2xvc2UoKTsKICB2YXIgdXJsID0gKGV2ZW50Lm5vdGlmaWNhdGlvbi5kYXRhICYmIGV2ZW50Lm5vdGlmaWNhdGlvbi5kYXRhLnVybCkgfHwgJy4vJzsKICBldmVudC53YWl0VW50aWwoY2xpZW50cy5tYXRjaEFsbCh7IHR5cGU6ICd3aW5kb3cnLCBpbmNsdWRlVW5jb250cm9sbGVkOiB0cnVlIH0pLnRoZW4oZnVuY3Rpb24gKGxpc3QpIHsKICAgIGZvciAodmFyIGkgPSAwOyBpIDwgbGlzdC5sZW5ndGg7IGkrKykgewogICAgICBpZiAoJ2ZvY3VzJyBpbiBsaXN0W2ldKSByZXR1cm4gbGlzdFtpXS5mb2N1cygpOwogICAgfQogICAgaWYgKGNsaWVudHMub3BlbldpbmRvdykgcmV0dXJuIGNsaWVudHMub3BlbldpbmRvdyh1cmwpOwogIH0pKTsKfSk7Cg== が正本で、
      公開時にリポジトリのルートへ置かれる。登録に失敗しても画面は止めない。
      iPhoneはホーム画面に追加して、そこから開いた状態でのみ
      通知をONにできる（iOS 16.4以降）。
@@ -3430,7 +3475,7 @@ function checkAnnouncements(){
     if(added.length) headline = "新しい候補";
   }
   if(knownVersion && knownVersion !== appVersion() && notifyPrefs.updates){
-    messages.push("新しい版が出たよ。開き直してね");
+    messages.push("新しくなったよ");
     headline = headline ? "お知らせ" : "アップデート";
   }
   try{
@@ -3638,7 +3683,6 @@ function memberCounts(){
     if(!(f.name in counts)){ counts[f.name] = 0; order.push(f.name); }
     counts[f.name]++;
   });
-  if(myName && !(myName in counts)){ counts[myName] = 0; order.unshift(myName); }
   order.sort(function(a, b){
     if(a === myName) return -1;
     if(b === myName) return 1;
@@ -3728,11 +3772,17 @@ function updateSettingsUI(){
   document.getElementById("set-install-btn").hidden = isStandalone();
   document.getElementById("set-sfx-toggle")
     .setAttribute("aria-checked", String(!!sfxEnabled));
-  document.getElementById("set-sfx-note").textContent = sfxEnabled
-    ? "タップなどで鳴る" : "鳴らない";
+  document.getElementById("set-sfx-note").textContent = audioExternalHold
+    ? "他の音を優先して停止中"
+    : (sfxEnabled ? "タップなどで鳴る" : "鳴らない");
   document.getElementById("set-bgm-toggle")
     .setAttribute("aria-checked", String(!!bgmEnabled));
-  document.getElementById("set-bgm-note").textContent = "ジャズ系11曲";
+  document.getElementById("set-bgm-note").textContent = audioExternalHold
+    ? "他の音を優先して停止中" : "ジャズ系11曲";
+  var audioNote = document.getElementById("set-audio-note");
+  if(audioNote) audioNote.textContent = audioExternalHold
+    ? "他の音を優先して止めてるよ。再開は「試しに鳴らす」かスイッチ入れ直しで。"
+    : "マナーモード・他の音楽／通話中は鳴らないよ。";
 
   document.querySelectorAll("[data-theme-pref]").forEach(function(b){
     var on = b.getAttribute("data-theme-pref") === themePref;
@@ -3825,6 +3875,7 @@ document.getElementById("set-sfx-toggle").addEventListener("click", function(){
     setSfxEnabled(false);
   }else{
     setSfxEnabled(true);
+    clearAudioExternalHold(); /* 本人の操作なので停止状態を解く */
     audioLastResumeAt = 0; /* スイッチ操作の中なので再開を必ず通す */
     ensureAudio();
     playSfx("heartAdd");    /* ONになったら、試しの音で知らせる */
@@ -3836,8 +3887,15 @@ document.getElementById("set-sfx-test").addEventListener("click", function(){
     toast("効果音がOFFだよ。上のスイッチでONにしてね。");
     return;
   }
+  clearAudioExternalHold(); /* 本人の操作なので停止状態を解く */
   audioLastResumeAt = 0;
   ensureAudio();
+  if(audioExternalHold){
+    /* まだ通話・他の音が続いている場合は鳴らさない */
+    toast("他の音が流れてる間は鳴らさないよ。終わったらもう一度試してね。");
+    updateSettingsUI();
+    return;
+  }
   /* 引っ張って更新の音をそのまま試せる：ポン→ポッ */
   playPullPop();
   setTimeout(function(){ playPop(); }, 420);
@@ -3974,7 +4032,7 @@ function buildTourSteps(){
       els:function(){ return [document.querySelector(".sort-btn.nearby")]; },
       pad:8, scroll:"toolbar" },
     { title:"⚙ 設定は右下のギザギザどんぶりから",
-      body:"画面右下のギザギザしたラーメンどんぶり「設定」をタップすると設定画面が開くよ。お名前の登録・変更、通知（アプリを閉じていても届くプッシュ通知で、新しい候補や新機能をお知らせ）、ダークモード、効果音のON／OFF、共有メンバーの確認、チュートリアルの見直しは、全部ここからできるよ。"
+      body:"右下の「設定」から、お名前・通知・見た目・効果音／BGMなどを変えられるよ。"
         + (shouldPromptNotificationAfterTour()
           ? "これで案内はおしまい。「はじめる」をタップすると、通知を許可するかスマホの確認が出るよ。許可すると、そのままプッシュ通知の登録まで進むよ。"
           : installSteps.length ? "" : "これで案内はおしまい。気になる候補から見てみてね！"),
