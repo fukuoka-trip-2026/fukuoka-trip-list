@@ -1,22 +1,16 @@
 self.addEventListener('push', function (event) {
   var data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data ? event.data.text() : '' }; }
-  var title = data.title || '福岡旅行 候補リスト';
-  var options = {
-    body: data.body || '',
-    icon: 'apple-touch-icon.png',
-    badge: 'apple-touch-icon.png',
-    data: { url: data.url || './' }
-  };
+  var title = data.title || 'お知らせ';
+  if (title === '福岡旅行 候補リスト' || title === '福岡旅行') title = 'お知らせ';
+  var options = { body: data.body || '', icon: 'apple-touch-icon.png', badge: 'apple-touch-icon.png', data: { url: data.url || './' } };
   event.waitUntil(self.registration.showNotification(title, options));
 });
 self.addEventListener('notificationclick', function (event) {
   event.notification.close();
   var url = (event.notification.data && event.notification.data.url) || './';
   event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
-    for (var i = 0; i < list.length; i++) {
-      if ('focus' in list[i]) return list[i].focus();
-    }
+    for (var i = 0; i < list.length; i++) { if ('focus' in list[i]) return list[i].focus(); }
     if (clients.openWindow) return clients.openWindow(url);
   }));
 });
