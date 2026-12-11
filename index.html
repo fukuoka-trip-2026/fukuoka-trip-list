@@ -11,7 +11,7 @@
 <!-- 公開のたびに app-version を更新すること（版の目印）。
      開いたまま勝手に再読み込みはしない。更新は開き直しと
      下に引っ張って更新だけ。 -->
-<meta name="app-version" content="202612120000">
+<meta name="app-version" content="202612120001">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -922,7 +922,7 @@ html,body{overscroll-behavior-y:contain}
         <small id="set-bgm-note">OFFだよ。ONにすると、旅の出発みたいな明るい曲が小さい音量で流れるよ</small></span>
         <button type="button" class="set-toggle" id="set-bgm-toggle" role="switch" aria-checked="false" aria-label="BGM"></button>
       </div>
-      <p class="set-note">引っ張って更新では、引っ張れた合図に小さく「ポン」、更新できたら明るく「ポッ」と鳴るよ。BGMは耳に残る短いフレーズの繰り返しで、既定はOFF。ON／OFFはこの端末に保存され、開き直したときは最初のタップから鳴り始めるよ。マナーモード（消音）中はどちらも鳴らないよ。</p>
+      <p class="set-note">引っ張って更新では、引っ張れた合図に小さく「ポン」、更新できたら明るく「ポッ」と鳴るよ。BGMは耳に残る短いフレーズの繰り返しで、既定はOFF。ON／OFFはこの端末に保存され、ONのまま開き直すと開いた直後から鳴らそうとするよ。iPhoneの自動再生制限で止められたときは、画面のどこかを最初に触ったタイミングで、ふわっとフェードインして鳴り始めるよ。マナーモード（消音）中はどちらも鳴らないよ。</p>
       <button type="button" class="set-wide" id="set-sfx-test">🔊 試しに鳴らす</button>
     </section>
 
@@ -1167,6 +1167,7 @@ var SFX_KEY = "fukuoka-list-sfx-v1";
 var sfxEnabled = true;
 try{ sfxEnabled = localStorage.getItem(SFX_KEY) !== "0"; }catch(e){}
 var audioCtx = null, sfxMaster = null, audioOut = null, noiseBuffer = null;
+var audioUnlocked = false;
 function ensureAudioContext(){
   if(document.hidden) return null;
   try{
@@ -1185,10 +1186,27 @@ function ensureAudioContext(){
         sfxMaster.connect(audioCtx.destination);
         audioOut = audioCtx.destination;
       }
+      /* 音が解禁された瞬間に、BGMがまだならその場で始める。
+         startBgm / bgmEnabled はこの後で定義されるが、
+         状態が変わる頃には定義済みになっている */
+      audioCtx.onstatechange = function(){
+        if(audioCtx && audioCtx.state === "running"){
+          audioUnlocked = true;
+          if(typeof bgmEnabled !== "undefined" && bgmEnabled
+             && !document.hidden) startBgm();
+        }else{
+          audioUnlocked = false;
+        }
+      };
     }
-    if(audioCtx.state === "suspended" || audioCtx.state === "interrupted"){
+    if(audioCtx.state === "running"){
+      audioUnlocked = true;
+    }else if(audioCtx.state === "suspended"
+             || audioCtx.state === "interrupted"){
       var pr = audioCtx.resume();
-      if(pr && pr.catch) pr.catch(function(){});
+      if(pr && pr.then) pr.then(function(){
+        if(audioCtx && audioCtx.state === "running") audioUnlocked = true;
+      }).catch(function(){});
     }
     return audioCtx;
   }catch(e){ return null; }
@@ -1330,8 +1348,10 @@ function playPop(){
    旅の出発みたいな明るいポップなループ。耳に残る短いフレーズを
    コードに合わせて繰り返す、小さい音量の伴奏。既定はOFFで、
    設定画面のスイッチでON／OFFする（この端末に保存）。
-   自動再生の制限があるので、ONのまま開き直したときは
-   最初のタップから鳴り始める。マナーモード中は無音のまま */
+   ONのまま開き直したら、開いた直後から鳴らそうとする。
+   iOSの自動再生制限で止められたときは、最初のタッチ
+   （画面のどこでも・スクロール開始でも）で解禁して、
+   ふわっとフェードインする。マナーモード中は無音のまま */
 var BGM_KEY = "fukuoka-list-bgm-v1";
 var bgmEnabled = false;
 try{ bgmEnabled = localStorage.getItem(BGM_KEY) === "1"; }catch(e){}
@@ -1425,8 +1445,11 @@ function startBgm(){
   if(!ctx || bgmTimer) return;
   try{
     bgmMaster = ctx.createGain();
+    /* 違和感のないよう、約2秒かけてふわっとフェードインする。
+       自動再生を止められている間は時計が進まないので、
+       このフェードは音が解禁された瞬間から始まる */
     bgmMaster.gain.setValueAtTime(0.0001, ctx.currentTime);
-    bgmMaster.gain.exponentialRampToValueAtTime(0.9, ctx.currentTime + 0.45);
+    bgmMaster.gain.setTargetAtTime(0.9, ctx.currentTime, 0.55);
     bgmMaster.connect(audioOut);
     /* 主旋律に薄く残響（エコー）を付けて、口ずさめる余韻にする */
     var delay = ctx.createDelay(1);
@@ -1467,17 +1490,71 @@ function setBgmEnabled(on){
   try{ localStorage.setItem(BGM_KEY, bgmEnabled ? "1" : "0"); }catch(e){}
   if(bgmEnabled) startBgm(); else stopBgm();
 }
+/* 音の解禁を試みる。効果音もBGMもOFFなら何もしない。
+   iOSはユーザー操作の中でしか音を始められないことがあるので、
+   開いた直後にまず試し（許す端末ではそのまま鳴り始める）、
+   止められたら最初のタッチの中で改めて解禁する。
+   無音の短いバッファを流すのは、iOSで解禁を確実にする定番の手。
+   マナーモードを突破する仕掛けではないので、消音中は無音のまま */
+function unlockAudio(){
+  if(document.hidden) return null;
+  if(!sfxEnabled && !bgmEnabled) return null;
+  var ctx = ensureAudioContext();
+  if(!ctx) return null;
+  if(ctx.state !== "running"){
+    try{
+      var src = ctx.createBufferSource();
+      src.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+      src.connect(ctx.destination);
+      src.start(0);
+    }catch(e){}
+  }
+  /* BGMは解禁前でも先に仕込んでおく。止められている間は
+     音の時計が進まないので、解禁された瞬間に頭から
+     フェードインで鳴り始める */
+  if(bgmEnabled) startBgm();
+  return ctx;
+}
 /* アプリを離れている間は止め、戻ったら続きを鳴らす */
 document.addEventListener("visibilitychange", function(){
   if(document.hidden) stopBgm();
-  else if(bgmEnabled) startBgm();
+  else unlockAudio();
 });
-/* 最初のタップで音の準備だけしておく（音は鳴らさない）。
-   iPhoneはタップの中でしか音を始められないため */
-document.addEventListener("pointerdown", function(){
-  ensureAudio();
-  if(bgmEnabled) startBgm();
-}, {passive:true});
+/* 最初の操作で解禁する。ボタンでなくても、画面のどこを触っても、
+   スクロールを始めても効くよう、捕捉フェーズで全部拾う。
+   iOSでは pointerdown / touchstart だけでは解禁できないことが
+   あるので、touchend / click でも必ず試す */
+function audioNeedsUnlock(){
+  return !audioCtx || audioCtx.state !== "running"
+    || (bgmEnabled && !bgmTimer);
+}
+["pointerdown", "touchstart", "touchend", "mousedown", "click", "keydown"]
+.forEach(function(type){
+  document.addEventListener(type, function(){
+    if(audioNeedsUnlock()) unlockAudio();
+  }, {passive:true, capture:true});
+});
+/* ホイールやスクロールでも一応試す（解禁とみなす端末では
+   そのまま鳴り始める）。連打にならないよう間隔を空ける */
+var lastAudioPrimeAt = 0;
+function primeAudioThrottled(){
+  var now = Date.now();
+  if(now - lastAudioPrimeAt < 800) return;
+  lastAudioPrimeAt = now;
+  if(audioNeedsUnlock()) unlockAudio();
+}
+document.addEventListener("wheel", primeAudioThrottled,
+  {passive:true, capture:true});
+document.addEventListener("scroll", primeAudioThrottled,
+  {passive:true, capture:true});
+/* 開いた直後から音を出そうとする。読み込み完了や
+   戻ってきたとき（pageshow / focus）にも改めて試す */
+unlockAudio();
+if(document.readyState === "loading")
+  document.addEventListener("DOMContentLoaded", unlockAudio);
+window.addEventListener("load", unlockAudio);
+window.addEventListener("pageshow", unlockAudio);
+window.addEventListener("focus", primeAudioThrottled);
 /* 汎用タップ音。♡・カード・チュートリアルなど専用の音があるものは除く。
    対象のハンドラより後に走るので、開閉やON/OFFの結果を見て音を選べる */
 document.addEventListener("click", function(e){
