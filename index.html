@@ -11,7 +11,7 @@
 <!-- 公開のたびに app-version を更新すること（版の目印）。
      開いたまま勝手に再読み込みはしない。更新は開き直しと
      下に引っ張って更新（ぎゅーーー）だけ。 -->
-<meta name="app-version" content="202612112343">
+<meta name="app-version" content="202612112359">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -910,6 +910,17 @@ html,body{overscroll-behavior-y:contain}
       <p class="set-note" id="set-theme-note"></p>
     </section>
 
+    <section class="set-sec" aria-labelledby="set-sfx-h">
+      <h3 id="set-sfx-h">🔊 効果音</h3>
+      <div class="set-row">
+        <span class="set-main"><strong>効果音</strong>
+        <small id="set-sfx-note">タップや♡、チュートリアル、引っ張って更新のときに軽く鳴るよ</small></span>
+        <button type="button" class="set-toggle" id="set-sfx-toggle" role="switch" aria-checked="true" aria-label="効果音"></button>
+      </div>
+      <p class="set-note">引っ張って更新では、紐をぎゅーーーっと引っ張る音がして、更新できたら「ポッ」と鳴るよ。マナーモード（消音）中は鳴らないよ。ON／OFFはこの端末に保存されるよ。</p>
+      <button type="button" class="set-wide" id="set-sfx-test">🔊 試しに鳴らす</button>
+    </section>
+
     <section class="set-sec" aria-labelledby="set-members-h">
       <h3 id="set-members-h">👥 共有メンバー</h3>
       <p class="set-note">♡を付けた人がここに表示されるよ（数字は付けた♡の数）。まだ♡を付けていない人は表示されないよ。</p>
@@ -1141,6 +1152,314 @@ function toast(msg){
   if(toastTimer) clearTimeout(toastTimer);
   toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 4200);
 }
+
+/* --- 効果音（Web Audioでその場で作る。音源ファイルは使わない） ---
+   タップ・♡・チュートリアル・引っ張って更新など、操作に合わせた
+   軽い音を鳴らす。設定画面でON/OFFでき、この端末に保存する。
+   マナーモード（消音スイッチ）を突破する仕掛けは入れていないので、
+   消音中は端末の仕様どおり無音になる（普通のアプリと同じ挙動）。 */
+var SFX_KEY = "fukuoka-list-sfx-v1";
+var sfxEnabled = true;
+try{ sfxEnabled = localStorage.getItem(SFX_KEY) !== "0"; }catch(e){}
+var audioCtx = null, sfxMaster = null, noiseBuffer = null;
+function ensureAudio(){
+  if(!sfxEnabled || document.hidden) return null;
+  try{
+    if(!audioCtx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return null;
+      audioCtx = new AC();
+      sfxMaster = audioCtx.createGain();
+      sfxMaster.gain.value = 0.85;
+      if(audioCtx.createDynamicsCompressor){
+        var comp = audioCtx.createDynamicsCompressor();
+        sfxMaster.connect(comp);
+        comp.connect(audioCtx.destination);
+      }else sfxMaster.connect(audioCtx.destination);
+    }
+    if(audioCtx.state === "suspended" || audioCtx.state === "interrupted"){
+      var pr = audioCtx.resume();
+      if(pr && pr.catch) pr.catch(function(){});
+    }
+    return audioCtx;
+  }catch(e){ return null; }
+}
+function setSfxEnabled(on){
+  sfxEnabled = !!on;
+  if(!sfxEnabled) stopRopePull();
+  try{ localStorage.setItem(SFX_KEY, sfxEnabled ? "1" : "0"); }catch(e){}
+}
+/* 1音（周波数を滑らせることもできる）。鳴り終わるまでのmsを返す */
+function sfxTone(freq, freq2, dur, delay, gain, type, attack){
+  var ctx = ensureAudio();
+  if(!ctx) return 0;
+  try{
+    var t = ctx.currentTime + (delay || 0);
+    var osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = type || "sine";
+    osc.frequency.setValueAtTime(Math.max(30, freq), t);
+    if(freq2)
+      osc.frequency.exponentialRampToValueAtTime(Math.max(30, freq2), t + dur);
+    var atk = Math.min(attack || 0.015, dur * 0.6);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain || 0.1, t + atk);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g); g.connect(sfxMaster);
+    osc.start(t); osc.stop(t + dur + 0.05);
+    return ((delay || 0) + dur) * 1000;
+  }catch(e){ return 0; }
+}
+function getNoiseBuffer(ctx){
+  if(noiseBuffer) return noiseBuffer;
+  var len = ctx.sampleRate * 2;
+  noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
+  var data = noiseBuffer.getChannelData(0);
+  for(var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+  return noiseBuffer;
+}
+/* ノイズ1回分（紐の摩擦・ポップの芯など）。フィルタの周波数も滑らせる */
+function sfxNoise(o){
+  var ctx = ensureAudio();
+  if(!ctx) return 0;
+  try{
+    var t = ctx.currentTime + (o.delay || 0);
+    var src = ctx.createBufferSource();
+    src.buffer = getNoiseBuffer(ctx);
+    src.loop = true;
+    if(o.rate) src.playbackRate.value = o.rate;
+    var filter = ctx.createBiquadFilter();
+    filter.type = o.filter || "bandpass";
+    filter.frequency.setValueAtTime(o.freq || 1000, t);
+    if(o.freq2)
+      filter.frequency.exponentialRampToValueAtTime(o.freq2, t + o.dur);
+    filter.Q.value = o.q || 1;
+    var g = ctx.createGain();
+    var atk = Math.min(o.attack || 0.01, o.dur * 0.7);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(o.gain || 0.1, t + atk);
+    if(o.hold) g.gain.setValueAtTime(o.gain || 0.1, t + o.dur * o.hold);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + o.dur);
+    src.connect(filter); filter.connect(g); g.connect(sfxMaster);
+    src.start(t); src.stop(t + o.dur + 0.05);
+    return ((o.delay || 0) + o.dur) * 1000;
+  }catch(e){ return 0; }
+}
+function playSfx(name, arg){
+  if(!sfxEnabled) return 0;
+  switch(name){
+    case "tap":       return sfxTone(640, 880, 0.07, 0, 0.065, "triangle");
+    case "select":    return sfxTone(740, 990, 0.06, 0, 0.055, "triangle");
+    case "open":
+      sfxTone(520, 780, 0.11, 0, 0.06, "sine");
+      return sfxTone(880, 1046, 0.09, 0.06, 0.045, "sine");
+    case "close":     return sfxTone(660, 440, 0.11, 0, 0.055, "sine");
+    case "cardOpen":
+      sfxTone(440, 660, 0.12, 0, 0.075, "sine");
+      return sfxTone(880, null, 0.1, 0.07, 0.04, "sine");
+    case "cardClose": return sfxTone(560, 380, 0.12, 0, 0.06, "sine");
+    case "heartAdd":
+      sfxTone(520, 760, 0.08, 0, 0.06, "triangle");
+      sfxTone(880, null, 0.22, 0.02, 0.085, "sine");
+      sfxTone(1174.66, null, 0.24, 0.09, 0.075, "sine");
+      return sfxTone(1567.98, null, 0.3, 0.16, 0.065, "sine");
+    case "heartRemove":
+      sfxTone(880, null, 0.16, 0, 0.065, "sine");
+      return sfxTone(659.25, null, 0.22, 0.08, 0.055, "sine");
+    case "toggleOn":  return sfxTone(660, 990, 0.09, 0, 0.07, "triangle");
+    case "toggleOff": return sfxTone(660, 440, 0.09, 0, 0.06, "triangle");
+    case "top":
+      sfxTone(523.25, 784, 0.14, 0, 0.055, "sine");
+      return sfxTone(1046.5, null, 0.12, 0.1, 0.04, "sine");
+    case "success":
+      sfxTone(659.25, null, 0.2, 0, 0.07, "sine");
+      sfxTone(880, null, 0.22, 0.09, 0.07, "sine");
+      return sfxTone(1174.66, null, 0.32, 0.18, 0.065, "sine");
+    case "error":
+      sfxTone(220, 174.61, 0.22, 0, 0.07, "triangle");
+      return sfxTone(174.61, 146.83, 0.26, 0.12, 0.055, "triangle");
+    case "nudge":     return sfxTone(180, 140, 0.14, 0, 0.085, "sine");
+    case "tourStep": {
+      var base = 620 + Math.min(arg || 0, 10) * 45;
+      sfxTone(base, base * 1.335, 0.1, 0, 0.065, "triangle");
+      return sfxTone(base * 2, null, 0.08, 0.05, 0.03, "sine");
+    }
+    case "tourFinish":
+      [523.25, 659.25, 783.99, 1046.5].forEach(function(f, i){
+        sfxTone(f, null, 0.34, i * 0.09, 0.07, "sine");
+      });
+      return 610;
+    case "tourSkip":  return sfxTone(587.33, 440, 0.16, 0, 0.055, "sine");
+  }
+  return 0;
+}
+/* 引っ張って更新の音：紐を「ぎゅーーー」っと引っ張る音。
+   引っ張る量に合わせて張り（音の高さ）が上がり、動かしている間だけ
+   摩擦のきしみが強くなる。止めたまま持っていると静かな張りだけが残る。
+   離して更新が始まったら、張り切ったところまで鳴らしてから止める */
+var ropeVoice = null, ropeDecayTimer = null;
+function startRopeVoice(){
+  var ctx = ensureAudio();
+  if(!ctx) return null;
+  try{
+    var osc = ctx.createOscillator(), osc2 = ctx.createOscillator();
+    var filter = ctx.createBiquadFilter(), gain = ctx.createGain();
+    osc.type = "sawtooth"; osc.frequency.value = 135;
+    osc2.type = "triangle"; osc2.frequency.value = 270;
+    filter.type = "lowpass"; filter.frequency.value = 560; filter.Q.value = 3;
+    gain.gain.value = 0.0001;
+    var osc2Gain = ctx.createGain(); osc2Gain.gain.value = 0.45;
+    osc.connect(filter); osc2.connect(osc2Gain); osc2Gain.connect(filter);
+    filter.connect(gain); gain.connect(sfxMaster);
+    /* 紐の摩擦：低い帯域のノイズを薄く重ねる */
+    var noise = ctx.createBufferSource();
+    noise.buffer = getNoiseBuffer(ctx); noise.loop = true;
+    var noiseFilter = ctx.createBiquadFilter();
+    noiseFilter.type = "bandpass";
+    noiseFilter.frequency.value = 360; noiseFilter.Q.value = 1.4;
+    var noiseGain = ctx.createGain(); noiseGain.gain.value = 0.0001;
+    noise.connect(noiseFilter); noiseFilter.connect(noiseGain);
+    noiseGain.connect(sfxMaster);
+    /* きしみ：細かい揺れで「ぎゅっぎゅっ」という張りの感じを出す */
+    var lfo = ctx.createOscillator(), lfoDepth = ctx.createGain();
+    lfo.type = "sine"; lfo.frequency.value = 13; lfoDepth.gain.value = 5;
+    lfo.connect(lfoDepth);
+    lfoDepth.connect(osc.frequency); lfoDepth.connect(osc2.frequency);
+    var amLfo = ctx.createOscillator(), amDepth = ctx.createGain();
+    amLfo.type = "sine"; amLfo.frequency.value = 17; amDepth.gain.value = 0.004;
+    amLfo.connect(amDepth); amDepth.connect(gain.gain);
+    osc.start(); osc2.start(); noise.start(); lfo.start(); amLfo.start();
+    ropeVoice = {ctx:ctx, osc:osc, osc2:osc2, filter:filter, gain:gain,
+      noise:noise, noiseFilter:noiseFilter, noiseGain:noiseGain,
+      lfo:lfo, amLfo:amLfo};
+    return ropeVoice;
+  }catch(e){ return null; }
+}
+function stopRopeNodes(v, fadeSec){
+  var t = v.ctx.currentTime;
+  [v.gain, v.noiseGain].forEach(function(g){
+    try{
+      g.gain.cancelScheduledValues(t);
+      g.gain.setValueAtTime(Math.max(g.gain.value, 0.0001), t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + fadeSec);
+    }catch(e){}
+  });
+  [v.osc, v.osc2, v.noise, v.lfo, v.amLfo].forEach(function(n){
+    try{ n.stop(t + fadeSec + 0.06); }catch(e){}
+  });
+}
+function stopRopePull(){
+  if(ropeDecayTimer){ clearTimeout(ropeDecayTimer); ropeDecayTimer = null; }
+  if(!ropeVoice) return;
+  var v = ropeVoice; ropeVoice = null;
+  stopRopeNodes(v, 0.1);
+}
+/* ratio: 0〜1（更新のしきい値までの割合）。delta: 今回の移動量px */
+function updateRopePull(ratio, delta){
+  if(!sfxEnabled) return;
+  var v = ropeVoice || startRopeVoice();
+  if(!v) return;
+  var r = Math.max(0, Math.min(1.2, ratio || 0));
+  var t = v.ctx.currentTime;
+  var freq = 135 + 205 * r;
+  v.osc.frequency.setTargetAtTime(freq, t, 0.045);
+  v.osc2.frequency.setTargetAtTime(freq * 2, t, 0.045);
+  v.filter.frequency.setTargetAtTime(560 + 720 * r, t, 0.05);
+  v.noiseFilter.frequency.setTargetAtTime(360 + 500 * r, t, 0.05);
+  /* 引っ張っている間はきしみ、止まると静かな張りに落ち着く。
+     戻す方向は緩むので静かめに */
+  var move = delta > 0 ? Math.min(1, 0.45 + delta / 14) : 0.35;
+  v.gain.gain.setTargetAtTime((0.02 + 0.045 * r) * move, t, 0.03);
+  v.noiseGain.gain.setTargetAtTime((0.006 + 0.02 * r) * move, t, 0.03);
+  if(ropeDecayTimer) clearTimeout(ropeDecayTimer);
+  ropeDecayTimer = setTimeout(function(){
+    ropeDecayTimer = null;
+    if(ropeVoice !== v) return;
+    var t2 = v.ctx.currentTime;
+    v.gain.gain.setTargetAtTime(0.007 + 0.01 * r, t2, 0.18);
+    v.noiseGain.gain.setTargetAtTime(0.002, t2, 0.18);
+  }, 170);
+}
+/* 離したあと：張り切る「ぎゅーーー」まで鳴らして止める。
+   鳴り終わるまでのmsを返す（OFF・鳴らせないときは0） */
+function finishRopePull(){
+  if(!sfxEnabled){ stopRopePull(); return 0; }
+  var v = ropeVoice || startRopeVoice();
+  if(!v) return 0;
+  if(ropeDecayTimer){ clearTimeout(ropeDecayTimer); ropeDecayTimer = null; }
+  ropeVoice = null;
+  var t = v.ctx.currentTime, dur = 0.72;
+  try{
+    [[v.osc.frequency, 430], [v.osc2.frequency, 860],
+     [v.filter.frequency, 1380], [v.noiseFilter.frequency, 920]
+    ].forEach(function(pair){
+      pair[0].cancelScheduledValues(t);
+      pair[0].setValueAtTime(Math.max(pair[0].value, 30), t);
+      pair[0].exponentialRampToValueAtTime(pair[1], t + dur * 0.82);
+    });
+    v.gain.gain.cancelScheduledValues(t);
+    v.gain.gain.setValueAtTime(Math.max(v.gain.gain.value, 0.035), t);
+    v.gain.gain.linearRampToValueAtTime(0.075, t + dur * 0.62);
+    v.gain.gain.linearRampToValueAtTime(0.0001, t + dur);
+    v.noiseGain.gain.cancelScheduledValues(t);
+    v.noiseGain.gain.setValueAtTime(Math.max(v.noiseGain.gain.value, 0.012), t);
+    v.noiseGain.gain.linearRampToValueAtTime(0.028, t + dur * 0.62);
+    v.noiseGain.gain.linearRampToValueAtTime(0.0001, t + dur);
+    [v.osc, v.osc2, v.noise, v.lfo, v.amLfo].forEach(function(n){
+      try{ n.stop(t + dur + 0.06); }catch(e){}
+    });
+  }catch(e){}
+  return 740;
+}
+/* 更新できた合図：「ポッ」と短く弾ける音。鳴り終わるまでのmsを返す */
+function playPop(){
+  if(!sfxEnabled || !ensureAudio()) return 0;
+  sfxTone(480, 130, 0.11, 0, 0.18, "sine", 0.003);
+  sfxTone(960, 300, 0.045, 0, 0.03, "triangle", 0.002);
+  sfxNoise({dur:0.04, gain:0.045, filter:"lowpass",
+    freq:900, freq2:400, q:0.7, attack:0.002});
+  return 200;
+}
+/* 最初のタップで音の準備だけしておく（音は鳴らさない）。
+   iPhoneはタップの中でしか音を始められないため */
+document.addEventListener("pointerdown", function(){ ensureAudio(); },
+  {passive:true});
+/* 汎用タップ音。♡・カード・チュートリアルなど専用の音があるものは除く。
+   対象のハンドラより後に走るので、開閉やON/OFFの結果を見て音を選べる */
+document.addEventListener("click", function(e){
+  if(!sfxEnabled || !e.target.closest) return;
+  if(e.target.closest("#lightbox a")){ playSfx("tap"); return; }
+  if(e.target.closest("#tour, #lightbox, [data-fav], [data-toggle], [data-zoom], "
+      + "#name-save, #set-sfx-toggle, #set-sfx-test, select, input, textarea"))
+    return;
+  if(e.target.classList && e.target.classList.contains("sheet-backdrop")){
+    playSfx("close"); return;
+  }
+  var el = e.target.closest("button, a");
+  if(!el) return;
+  var id = el.id || "";
+  if(el.classList.contains("set-toggle")){
+    playSfx(el.getAttribute("aria-checked") === "true"
+      ? "toggleOn" : "toggleOff");
+    return;
+  }
+  if(id === "notice-toggle"){
+    playSfx(el.getAttribute("aria-expanded") === "true" ? "open" : "close");
+    return;
+  }
+  if(id === "bb-top"){ playSfx("top"); return; }
+  if(/close|cancel/.test(id) || id === "reset" || id === "clear-q"
+      || id === "geo-stop"){ playSfx("close"); return; }
+  if(["settings-open", "namebar-btn", "install-open", "tutorial-replay",
+      "set-name-btn", "set-tutorial-btn", "set-install-btn"].indexOf(id) !== -1){
+    playSfx("open"); return;
+  }
+  if(el.classList.contains("sort-btn") || el.classList.contains("bb-btn")
+      || el.hasAttribute("data-theme-pref") || el.hasAttribute("data-geo-mode")){
+    playSfx("select"); return;
+  }
+  playSfx("tap");
+});
+
 var syncTimer = null;
 function setSync(msg, isError, sticky, loading){
   var el = document.getElementById("sync-status");
@@ -1210,28 +1529,34 @@ function applyLocalFav(name, place, action){
 function toggleFav(d){
   if(!myName){
     pendingFav = {place:d.n, action:isMine(d) ? "remove" : "add"};
+    playSfx("open");
     openNameSheet();
     return;
   }
   if(isMine(d)){
     var who = mineNameFor(d);
     if(!who){ /* この端末だけに残っていた♡ */
+      playSfx("heartRemove");
       delete favs[d.n]; saveFavs(); render();
       toast("「" + d.n + "」の♡を外しました。");
       return;
     }
+    playSfx("heartRemove");
     applyLocalFav(who, d.n, "remove"); render();
     postShared(who, d.n, "remove").then(function(){
       toast("「" + d.n + "」の♡を外しました。");
     }).catch(function(){
+      playSfx("error");
       applyLocalFav(who, d.n, "add"); render();
       toast("通信に失敗したため、変更を元に戻しました。電波の良い場所でもう一度お試しください。");
     });
   }else{
+    playSfx("heartAdd");
     applyLocalFav(myName, d.n, "add"); render();
     postShared(myName, d.n, "add").then(function(){
       toast("「" + d.n + "」に♡を付けました。みんなにも共有されます。");
     }).catch(function(){
+      playSfx("error");
       applyLocalFav(myName, d.n, "remove"); render();
       toast("通信に失敗したため、変更を元に戻しました。電波の良い場所でもう一度お試しください。");
     });
@@ -1315,6 +1640,7 @@ function saveName(){
   var input = document.getElementById("name-input");
   var name = input.value.trim().slice(0, 20);
   if(!name){
+    playSfx("error");
     document.getElementById("name-error").hidden = false;
     input.focus();
     return;
@@ -1326,6 +1652,7 @@ function saveName(){
     localStorage.setItem(NAME_KEY, myName);
     localStorage.setItem(NAMES_KEY, JSON.stringify(myNames));
   }catch(e){}
+  playSfx("success");
   closeNameSheet();
   updateNamebar(); render(); updateSettingsUI();
   /* プッシュ購読が登録済みなら、登録名も新しいお名前に合わせる */
@@ -1807,6 +2134,7 @@ document.getElementById("list").addEventListener("click", function(e){
   if(tgl){
     var id2 = tgl.getAttribute("data-toggle");
     openSet[id2] = !openSet[id2];
+    playSfx(openSet[id2] ? "cardOpen" : "cardClose");
     var card = tgl.closest(".card");
     card.classList.toggle("open", !!openSet[id2]);
     tgl.setAttribute("aria-expanded", !!openSet[id2]);
@@ -1822,6 +2150,7 @@ document.getElementById("list").addEventListener("click", function(e){
   }
 });
 document.getElementById("genre-select").addEventListener("change", function(e){
+  playSfx("select");
   state.genre = e.target.value;
   render(); scrollToListTop();
 });
@@ -1839,6 +2168,7 @@ document.getElementById("clear-q").addEventListener("click", function(){
   document.getElementById("q").focus();
 });
 document.getElementById("area-select").addEventListener("change", function(e){
+  playSfx("select");
   state.area = e.target.value;
   render(); scrollToListTop();
 });
@@ -1866,6 +2196,7 @@ document.querySelectorAll(".sort-btn").forEach(function(b){
     timer = setTimeout(function(){
       timer = null;
       nearbyLongPressed = true;
+      playSfx("open");
       openGeoSheet();
     }, 550);
   });
@@ -2040,6 +2371,7 @@ document.getElementById("bb-top").addEventListener("click", function(){
 var lbLastFocus = null;
 function openLightbox(d){
   if(!d || !d.img2) return;
+  playSfx("open");
   var lb = document.getElementById("lightbox");
   var img = document.getElementById("lb-img");
   img.src = d.img2;
@@ -2054,6 +2386,7 @@ function openLightbox(d){
 function closeLightbox(){
   var lb = document.getElementById("lightbox");
   if(!lb.classList.contains("show")) return;
+  playSfx("close");
   lb.classList.remove("show"); lb.setAttribute("aria-hidden","true");
   document.getElementById("lb-img").removeAttribute("src");
   unlockBody();
@@ -2442,6 +2775,7 @@ function enablePush(){
   var createdSub = null;
   var settled = false;
   var fail = function(message){
+    playSfx("error");
     pushBusy = false; pushBusyLabel = ""; pushError = message;
     updateSettingsUI();
     toast(message);
@@ -2484,6 +2818,7 @@ function enablePush(){
           JSON.stringify(DATA.map(function(d){ return d.n; })));
         localStorage.setItem(KNOWN_VERSION_KEY, appVersion());
       }catch(e){}
+      playSfx("success");
       updateSettingsUI();
       showPopupNotification("福岡旅行 候補リスト",
         "通知がオンになったよ。アプリを閉じていても、新しい候補や新機能をお知らせするね。");
@@ -2536,6 +2871,7 @@ function disablePush(){
       return sub.unsubscribe().catch(function(){ return false; });
     })
     .then(function(){
+      playSfx("toggleOff");
       pushSubscription = null;
       pushBusy = false; pushBusyLabel = "";
       updateSettingsUI();
@@ -2649,6 +2985,11 @@ function updateSettingsUI(){
   document.getElementById("set-notify-hearts")
     .setAttribute("aria-checked", String(!!notifyPrefs.hearts));
   document.getElementById("set-install-btn").hidden = isStandalone();
+  document.getElementById("set-sfx-toggle")
+    .setAttribute("aria-checked", String(!!sfxEnabled));
+  document.getElementById("set-sfx-note").textContent = sfxEnabled
+    ? "ONだよ。タップや♡、チュートリアル、引っ張って更新のときに軽く鳴るよ"
+    : "OFFだよ。操作しても音は鳴らないよ";
 
   document.querySelectorAll("[data-theme-pref]").forEach(function(b){
     var on = b.getAttribute("data-theme-pref") === themePref;
@@ -2736,6 +3077,28 @@ document.getElementById("set-notify-test").addEventListener("click", function(){
       enablePush();
     }
   });
+});
+document.getElementById("set-sfx-toggle").addEventListener("click", function(){
+  if(sfxEnabled){
+    playSfx("toggleOff");   /* OFFにする前に、下がる音で知らせる */
+    setSfxEnabled(false);
+  }else{
+    setSfxEnabled(true);
+    ensureAudio();
+    playSfx("heartAdd");    /* ONになったら、試しの音で知らせる */
+  }
+  updateSettingsUI();
+});
+document.getElementById("set-sfx-test").addEventListener("click", function(){
+  if(!sfxEnabled){
+    toast("効果音がOFFだよ。上のスイッチでONにしてね。");
+    return;
+  }
+  ensureAudio();
+  /* 引っ張って更新の音をそのまま試せる：ぎゅーーー→ポッ */
+  stopRopePull();
+  var ropeMs = finishRopePull();
+  setTimeout(function(){ playPop(); }, ropeMs);
 });
 document.querySelectorAll("[data-theme-pref]").forEach(function(b){
   b.addEventListener("click", function(){ setThemePref(b.getAttribute("data-theme-pref")); });
@@ -2865,7 +3228,7 @@ function buildTourSteps(){
       els:function(){ return [document.querySelector(".sort-btn.nearby")]; },
       pad:8, scroll:"toolbar" },
     { title:"⚙ 設定は右下のギザギザどんぶりから",
-      body:"画面右下のギザギザしたラーメンどんぶり「設定」をタップすると設定画面が開くよ。お名前の登録・変更、通知（アプリを閉じていても届くプッシュ通知で、新しい候補や新機能をお知らせ）、ダークモード、共有メンバーの確認、チュートリアルの見直しは、全部ここからできるよ。"
+      body:"画面右下のギザギザしたラーメンどんぶり「設定」をタップすると設定画面が開くよ。お名前の登録・変更、通知（アプリを閉じていても届くプッシュ通知で、新しい候補や新機能をお知らせ）、ダークモード、効果音のON／OFF、共有メンバーの確認、チュートリアルの見直しは、全部ここからできるよ。"
         + (shouldPromptNotificationAfterTour()
           ? "これで案内はおしまい。「はじめる」をタップすると、通知を許可するかスマホの確認が出るよ。許可すると、そのままプッシュ通知の登録まで進むよ。"
           : installSteps.length ? "" : "これで案内はおしまい。気になる候補から見てみてね！"),
@@ -2989,6 +3352,7 @@ function showTourStep(i){
 }
 function nextTourStep(){
   if(tourIndex >= TOUR_STEPS.length - 1){ finishTour(true); return; }
+  playSfx("tourStep", tourIndex + 1);
   showTourStep(tourIndex + 1);
 }
 /* チュートリアル終了直後に通知許可のダイアログを出す条件：
@@ -3002,6 +3366,7 @@ function shouldPromptNotificationAfterTour(){
 }
 function finishTour(completed){
   if(!tourActive) return;
+  playSfx(completed ? "tourFinish" : "tourSkip");
   tourActive = false;
   var promptNotification = shouldPromptNotificationAfterTour();
   try{ localStorage.setItem(TOUR_KEY, "1"); }catch(e){}
@@ -3142,6 +3507,7 @@ document.getElementById("tour-catcher").addEventListener("click", function(e){
      && e.clientY >= r.top && e.clientY <= r.bottom){
     nextTourStep();   /* 光っている場所のタップで次へ（実際の操作はしない） */
   }else{
+    playSfx("nudge");
     var card = document.getElementById("tour-card");
     card.classList.remove("nudge");
     void card.offsetWidth;
@@ -3209,7 +3575,7 @@ function saveRestoreState(){
   if(!ptr) return;
   document.getElementById("ptr-ramen").innerHTML = RAMEN_SPIN_HTML;
   var THRESHOLD = 72;
-  var startY = null, pull = 0, refreshing = false;
+  var startY = null, pull = 0, lastPull = 0, refreshing = false;
   function overlaysOpen(){
     if(document.querySelector(".sheet-backdrop.show, .lightbox.show")) return true;
     var tour = document.getElementById("tour");
@@ -3218,7 +3584,8 @@ function saveRestoreState(){
   function hidePtr(){
     ptr.classList.remove("show", "dragging");
     ptr.style.transform = "";
-    pull = 0; startY = null;
+    pull = 0; lastPull = 0; startY = null;
+    stopRopePull();
   }
   document.addEventListener("touchstart", function(e){
     var ae = document.activeElement;
@@ -3227,7 +3594,7 @@ function saveRestoreState(){
       startY = null; return;
     }
     startY = e.touches[0].clientY;
-    pull = 0;
+    pull = 0; lastPull = 0;
   }, {passive:true});
   document.addEventListener("touchmove", function(e){
     if(startY === null || refreshing) return;
@@ -3238,6 +3605,11 @@ function saveRestoreState(){
     ptr.style.transform = "translate(-50%,"
       + (-90 + Math.min(pull * 0.55, 124)) + "px)";
     ptrText.textContent = pull >= THRESHOLD ? "離すと更新" : "引っ張って更新";
+    /* 紐を引っ張る音：引っ張る量で張りが上がる */
+    var delta = pull - lastPull;
+    lastPull = pull;
+    if(pull > 10) updateRopePull(pull / THRESHOLD, delta);
+    else stopRopePull();
   }, {passive:false});
   document.addEventListener("touchend", function(){
     if(startY === null || refreshing) return;
@@ -3249,16 +3621,32 @@ function saveRestoreState(){
     ptr.classList.add("show");
     ptr.style.transform = "translate(-50%,14px)";
     ptrText.textContent = "更新中…";
+    /* 紐をぎゅーーーっと引っ張る音の続き。更新できたら「ポッ」と鳴らして
+       から再読み込みする。効果音OFFなら今まで通り即時 */
+    var ropeMs = finishRopePull();
+    var ropeStartedAt = Date.now();
+    var afterRope = function(fn){
+      var wait = Math.max(0, ropeMs - (Date.now() - ropeStartedAt));
+      setTimeout(fn, wait);
+    };
     fetch(pageUrlForCheck(), {cache:"no-store"}).then(function(res){
       if(!res.ok) throw new Error("bad response");
-      saveRestoreState();
-      window.location.reload();
+      afterRope(function(){
+        var popMs = playPop();
+        setTimeout(function(){
+          saveRestoreState();
+          window.location.reload();
+        }, popMs);
+      });
     }).catch(function(){
-      refreshing = false;
-      hidePtr();
-      ptrText.textContent = "引っ張って更新";
-      toast("通信できなかったよ。電波の良い場所でもう一度引っ張ってみてね。");
-      fetchShared({quiet:true});
+      afterRope(function(){
+        refreshing = false;
+        hidePtr();
+        ptrText.textContent = "引っ張って更新";
+        playSfx("error");
+        toast("通信できなかったよ。電波の良い場所でもう一度引っ張ってみてね。");
+        fetchShared({quiet:true});
+      });
     });
   }, {passive:true});
   document.addEventListener("touchcancel", function(){
