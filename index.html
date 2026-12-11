@@ -11,7 +11,7 @@
 <!-- 公開のたびに app-version を更新すること（版の目印）。
      開いたまま勝手に再読み込みはしない。更新は開き直しと
      下に引っ張って更新（ぎゅーーー）だけ。 -->
-<meta name="app-version" content="202612112245">
+<meta name="app-version" content="202612112343">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -2866,7 +2866,9 @@ function buildTourSteps(){
       pad:8, scroll:"toolbar" },
     { title:"⚙ 設定は右下のギザギザどんぶりから",
       body:"画面右下のギザギザしたラーメンどんぶり「設定」をタップすると設定画面が開くよ。お名前の登録・変更、通知（アプリを閉じていても届くプッシュ通知で、新しい候補や新機能をお知らせ）、ダークモード、共有メンバーの確認、チュートリアルの見直しは、全部ここからできるよ。"
-        + (installSteps.length ? "" : "これで案内はおしまい。気になる候補から見てみてね！"),
+        + (shouldPromptNotificationAfterTour()
+          ? "これで案内はおしまい。「はじめる」をタップすると、通知を許可するかスマホの確認が出るよ。許可すると、そのままプッシュ通知の登録まで進むよ。"
+          : installSteps.length ? "" : "これで案内はおしまい。気になる候補から見てみてね！"),
       els:function(){ return [document.getElementById("settings-open")]; },
       pad:8, scroll:"none" }
   ];
@@ -2989,9 +2991,19 @@ function nextTourStep(){
   if(tourIndex >= TOUR_STEPS.length - 1){ finishTour(true); return; }
   showTourStep(tourIndex + 1);
 }
+/* チュートリアル終了直後に通知許可のダイアログを出す条件：
+   ホーム画面から開いていて（standalone）、通知がまだ未許可
+   （permission === "default"。許可済み・ブロック済みでは出さない）で、
+   プッシュ購読まで登録できる端末のときだけ。
+   ブラウザのタブで開いているときは出さない。 */
+function shouldPromptNotificationAfterTour(){
+  return isStandalone() && pushSupported() && !pushBusy && !pushSubscription
+    && Notification.permission === "default";
+}
 function finishTour(completed){
   if(!tourActive) return;
   tourActive = false;
+  var promptNotification = shouldPromptNotificationAfterTour();
   try{ localStorage.setItem(TOUR_KEY, "1"); }catch(e){}
   if(tourTimer){ clearInterval(tourTimer); tourTimer = null; }
   var tour = document.getElementById("tour");
@@ -3016,8 +3028,15 @@ function finishTour(completed){
     var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({top:0, behavior:reduced ? "auto" : "smooth"});
   }
-  if(completed) toast("気になる候補をタップして、♡を付けてみてね。");
+  /* 通知許可のダイアログを出すときは、結果のお知らせ（enablePush側の
+     トースト）と重なるので、完了トーストは出さない */
+  if(completed && !promptNotification)
+    toast("気になる候補をタップして、♡を付けてみてね。");
   setTimeout(checkAnnouncements, 600);
+  /* 許可の確認はタップ直後でないと出せない（iPhoneの条件）ので、
+     setTimeoutを挟まずここで同期的に呼ぶ。許可されれば enablePush が
+     そのまま Service Worker 登録 → プッシュ購読 → サーバー登録まで進める */
+  if(promptNotification) enablePush();
 }
 function startTour(){
   if(tourActive) return;
