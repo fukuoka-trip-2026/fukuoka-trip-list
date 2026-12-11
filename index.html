@@ -11,7 +11,7 @@
 <!-- 公開のたびに app-version を更新すること（版の目印）。
      開いたまま勝手に再読み込みはしない。更新は開き直しと
      下に引っ張って更新だけ。 -->
-<meta name="app-version" content="202612120200">
+<meta name="app-version" content="202612120300">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -129,6 +129,8 @@ html[data-theme="dark"] .pill-link{background:#5b3fd4;color:#fff}
 .searchbox input{flex:1;min-width:0;border:none;outline:none;background:none;color:var(--ink);
   font:inherit;font-size:16.5px;height:46px}
 .searchbox input::placeholder{color:var(--sub)}
+/* 独自の✕ボタンがあるので、ブラウザ標準の消去ボタンは出さない（✕が2つ並ぶのを防ぐ） */
+.searchbox input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
 .clear-btn{flex:none;width:44px;height:44px;border-radius:12px;font-size:20px;color:var(--sub);display:none}
 .clear-btn.show{display:block}
 .sortrow{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:6px}
@@ -1459,6 +1461,10 @@ try{ bgmEnabled = localStorage.getItem(BGM_KEY) === "1"; }catch(e){}
 var BGM_TRACK_COUNT = 11;
 var BGM_TRACK_BASE =
   "https://cdn.jsdelivr.net/gh/fukuoka-trip-2026/fukuoka-trip-list@main/assets/jazz";
+/* jsDelivr側で一部の曲だけ404になることがある（2026-12-12確認:
+   jazz10）ので、取れなければ公開ページ側の同じファイルへ回す */
+var BGM_TRACK_BASE_ALT =
+  "https://fukuoka-trip-2026.github.io/fukuoka-trip-list/assets/jazz";
 var BGM_TRACK_KEY = "fukuoka-list-bgm-track-v1";
 var bgmTrackIndex = 0;
 try{
@@ -1691,16 +1697,25 @@ function fetchBgmBytes(idx){
     timer = setTimeout(function(){ try{ ac.abort(); }catch(e){} }, 25000);
   }
   function clearTimer(){ if(timer){ clearTimeout(timer); timer = null; } }
-  return fetch(BGM_TRACK_BASE + (idx + 1) + ".mp3.b64", opts)
-    .then(function(res){
-      clearTimer();
+  var file = (idx + 1) + ".mp3.b64";
+  function fetchText(url){
+    return fetch(url, opts).then(function(res){
       if(!res.ok){
         var err = new Error("bgm http " + res.status);
         err.bgmSkip = true; /* その曲だけの問題なら次の曲を試す */
         throw err;
       }
       return res.text();
-    }, function(err){ clearTimer(); throw err; })
+    });
+  }
+  return fetchText(BGM_TRACK_BASE + file)
+    .catch(function(err){
+      /* 片方で取れなくても、もう片方にあればそちらで鳴らす */
+      return fetchText(BGM_TRACK_BASE_ALT + file)
+        .catch(function(){ throw err; });
+    })
+    .then(function(text){ clearTimer(); return text; },
+      function(err){ clearTimer(); throw err; })
     .then(function(text){
       try{
         var bin = atob(text.replace(/\s+/g, ""));
@@ -3183,8 +3198,8 @@ refreshInstallBtn();
      Service Worker（sw.js、相対パス）を登録してプッシュ購読を作り、
      共有用Apps Scriptへ購読を登録する。アプリを閉じている間も
      スマホにポップアップ通知が届く。OFFで購読解除も送る。
-     sw.js自体（push表示／タップでアプリを開く）は公開時に
-     リポジトリへ置かれる。登録に失敗しても画面は止めない。
+     sw.js自体（push表示／タップでアプリを開く）は data:application/javascript;base64,Lyog56aP5bKh5peF6KGMIOODl+ODg+OCt+ODpemAmuefpeeUqCBTZXJ2aWNlIFdvcmtlcuOAggogICDlhazplovmmYLjga/jg6rjg53jgrjjg4jjg6rjga7jg6vjg7zjg4jvvIhpbmRleC5odG1sIOOBqOWQjOOBmOWgtOaJgO+8ieOBqyBzdy5qcyDjgajjgZfjgabnva7jgY/jgIIKICAgaU9T44Gv6YCa55+l44Gr44CMZnJvbSDnpo/lsqHml4XooYzjgI3vvIjjgqLjg5fjg6rlkI3vvInjgpLoh6rli5Xjgafku5jjgZHjgovjga7jgafjgIEKICAg44K/44Kk44OI44Or44Gv44Ki44OX44Oq5ZCN44KS57mw44KK6L+U44GV44Ga55+t44GE6KaL5Ye644GX44Gr44GZ44KLCiAgIO+8iOS+izrjgIzjgqLjg4Pjg5fjg4fjg7zjg4jjgI3jgIzmlrDjgZfjgYTlgJnoo5zjgI3jgIzjgb/jgpPjgarjga7imaHjgI3vvInjgIIKICAg6YCB5L+h5YG044GM5pen44K/44Kk44OI44Or77yI44Ki44OX44Oq5ZCN77yJ44KS6YCB44Gj44Gm44GN44Gf5aC05ZCI44KC6KaL5Ye644GX44Gr55u044GZ44CCICovCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigncHVzaCcsIGZ1bmN0aW9uIChldmVudCkgewogIHZhciBkYXRhID0ge307CiAgdHJ5IHsgZGF0YSA9IGV2ZW50LmRhdGEgPyBldmVudC5kYXRhLmpzb24oKSA6IHt9OyB9IGNhdGNoIChlKSB7IGRhdGEgPSB7IGJvZHk6IGV2ZW50LmRhdGEgPyBldmVudC5kYXRhLnRleHQoKSA6ICcnIH07IH0KICB2YXIgdGl0bGUgPSBkYXRhLnRpdGxlIHx8ICfjgYrnn6XjgonjgZsnOwogIGlmICh0aXRsZSA9PT0gJ+emj+WyoeaXheihjCDlgJnoo5zjg6rjgrnjg4gnIHx8IHRpdGxlID09PSAn56aP5bKh5peF6KGMJykgdGl0bGUgPSAn44GK55+l44KJ44GbJzsKICB2YXIgb3B0aW9ucyA9IHsKICAgIGJvZHk6IGRhdGEuYm9keSB8fCAnJywKICAgIGljb246ICdhcHBsZS10b3VjaC1pY29uLnBuZycsCiAgICBiYWRnZTogJ2FwcGxlLXRvdWNoLWljb24ucG5nJywKICAgIGRhdGE6IHsgdXJsOiBkYXRhLnVybCB8fCAnLi8nIH0KICB9OwogIGV2ZW50LndhaXRVbnRpbChzZWxmLnJlZ2lzdHJhdGlvbi5zaG93Tm90aWZpY2F0aW9uKHRpdGxlLCBvcHRpb25zKSk7Cn0pOwpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoJ25vdGlmaWNhdGlvbmNsaWNrJywgZnVuY3Rpb24gKGV2ZW50KSB7CiAgZXZlbnQubm90aWZpY2F0aW9uLmNsb3NlKCk7CiAgdmFyIHVybCA9IChldmVudC5ub3RpZmljYXRpb24uZGF0YSAmJiBldmVudC5ub3RpZmljYXRpb24uZGF0YS51cmwpIHx8ICcuLyc7CiAgZXZlbnQud2FpdFVudGlsKGNsaWVudHMubWF0Y2hBbGwoeyB0eXBlOiAnd2luZG93JywgaW5jbHVkZVVuY29udHJvbGxlZDogdHJ1ZSB9KS50aGVuKGZ1bmN0aW9uIChsaXN0KSB7CiAgICBmb3IgKHZhciBpID0gMDsgaSA8IGxpc3QubGVuZ3RoOyBpKyspIHsKICAgICAgaWYgKCdmb2N1cycgaW4gbGlzdFtpXSkgcmV0dXJuIGxpc3RbaV0uZm9jdXMoKTsKICAgIH0KICAgIGlmIChjbGllbnRzLm9wZW5XaW5kb3cpIHJldHVybiBjbGllbnRzLm9wZW5XaW5kb3codXJsKTsKICB9KSk7Cn0pOwo= が正本で、
+     公開時にリポジトリのルートへ置かれる。登録に失敗しても画面は止めない。
      iPhoneはホーム画面に追加して、そこから開いた状態でのみ
      通知をONにできる（iOS 16.4以降）。
    ・見た目：ライト／ダーク／端末に合わせる（既定はライト＝今まで通り）
@@ -3364,7 +3379,11 @@ function refreshPushSubscription(syncToServer){
   }).catch(function(){ updateSettingsUI(); return null; });
 }
 /* 実際にスマホのポップアップ通知を出す。出せたら true。
-   Service Worker経由を優先する（iPhoneのホーム画面アプリでも出せる）。 */
+   Service Worker経由を優先する（iPhoneのホーム画面アプリでも出せる）。
+   iOSは通知に「from 福岡旅行」（アプリ名）を自動で付けるので、
+   タイトルにアプリ名を繰り返さず、見出し（例「アップデート」）＋
+   短い本文1行で出す。プッシュ側（sw.js／送信側）も同じ付け方にすること：
+   既定タイトルは「お知らせ」、本文は短く1行。 */
 function showPopupNotification(title, body){
   if(notifyPermission() !== "granted") return false;
   var options = {
@@ -3407,20 +3426,23 @@ function checkAnnouncements(){
     known = JSON.parse(localStorage.getItem(KNOWN_PLACES_KEY) || "null");
     knownVersion = localStorage.getItem(KNOWN_VERSION_KEY);
   }catch(e){}
-  var messages = [];
+  var messages = [], headline = "";
   if(Array.isArray(known) && notifyPrefs.candidates){
     var added = names.filter(function(n){ return known.indexOf(n) === -1; });
-    if(added.length === 1) messages.push("新しい候補「" + added[0] + "」が追加されたよ。");
+    if(added.length === 1) messages.push("「" + added[0] + "」が追加されたよ");
     else if(added.length > 1)
-      messages.push("新しい候補が" + added.length + "件追加されたよ（「" + added[0] + "」など）。");
+      messages.push(added.length + "件追加されたよ（「" + added[0] + "」など）");
+    if(added.length) headline = "新しい候補";
   }
-  if(knownVersion && knownVersion !== appVersion() && notifyPrefs.updates)
-    messages.push("新しい機能・アップデートがあるよ。右下の設定も見てみてね。");
+  if(knownVersion && knownVersion !== appVersion() && notifyPrefs.updates){
+    messages.push("新しい版が出たよ。開き直してね");
+    headline = headline ? "お知らせ" : "アップデート";
+  }
   try{
     localStorage.setItem(KNOWN_PLACES_KEY, JSON.stringify(names));
     localStorage.setItem(KNOWN_VERSION_KEY, appVersion());
   }catch(e){}
-  if(messages.length) announce("福岡旅行 候補リスト", messages.join(" "));
+  if(messages.length) announce(headline, messages.join("／"));
 }
 /* 開いている間に新しい版が出たら、勝手に再読み込みはせず知らせるだけ。
    更新は開き直し／引っ張って更新のまま。 */
@@ -3438,8 +3460,8 @@ function checkForNewVersion(){
       var v = m[1];
       if(v && v !== appVersion() && v !== notifiedNewVersion){
         notifiedNewVersion = v;
-        announce("福岡旅行 候補リスト",
-          "新しい版が出たよ。開き直すか、下に引っ張って更新してね。");
+        announce("アップデート",
+          "新しい版が出たよ。開き直すか、引っ張って更新してね");
       }
     })
     .catch(function(){});
@@ -3459,9 +3481,9 @@ function notifySharedChanges(beforeList, wasLoaded){
   });
   if(!fresh.length) return;
   var body = fresh.length === 1
-    ? fresh[0].name + "さんが「" + fresh[0].place + "」に♡を付けたよ。"
-    : "みんなの♡が" + fresh.length + "件増えたよ（" + fresh[0].name + "さんなど）。";
-  if(document.hidden) showPopupNotification("福岡旅行 候補リスト", body);
+    ? fresh[0].name + "さんが「" + fresh[0].place + "」に♡を付けたよ"
+    : "♡が" + fresh.length + "件増えたよ（" + fresh[0].name + "さんなど）";
+  if(document.hidden) showPopupNotification("みんなの♡", body);
   toast(body);
 }
 /* 通知をONにする：許可を取り、プッシュ購読を登録する。
@@ -3548,8 +3570,8 @@ function enablePush(){
       }catch(e){}
       playSfx("success");
       updateSettingsUI();
-      showPopupNotification("福岡旅行 候補リスト",
-        "通知がオンになったよ。アプリを閉じていても、新しい候補や新機能をお知らせするね。");
+      showPopupNotification("通知オン",
+        "閉じていても、新しい候補や更新をお知らせするね");
       toast("通知がONになったよ。アプリを閉じている間もポップアップが届くよ。");
     }).catch(function(){
       if(stage === "post" && createdSub){
@@ -3788,8 +3810,8 @@ document.getElementById("set-name-btn").addEventListener("click", function(){
 });
 document.getElementById("set-notify-enable").addEventListener("click", togglePushFromButton);
 document.getElementById("set-notify-test").addEventListener("click", function(){
-  var shown = showPopupNotification("福岡旅行 候補リスト",
-    "テスト通知だよ。こんな感じでポップアップが届くよ。");
+  var shown = showPopupNotification("テスト通知",
+    "こんな感じで届くよ");
   toast(shown ? "テスト通知を送ったよ。ポップアップが出たか確認してね。"
     : "この開き方ではポップアップが出ないみたい。ホーム画面のアイコンから開いて試してね。");
 });
