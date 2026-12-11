@@ -11,7 +11,7 @@
 <!-- 公開のたびに app-version を更新すること（版の目印）。
      開いたまま勝手に再読み込みはしない。更新は開き直しと
      下に引っ張って更新だけ。 -->
-<meta name="app-version" content="202612120005">
+<meta name="app-version" content="202612120015">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -927,7 +927,7 @@ html,body{overscroll-behavior-y:contain}
         <small id="set-bgm-note">OFFだよ。ONにすると、落ち着いたジャズ系フリーBGM 6曲が小さい音量で流れるよ</small></span>
         <button type="button" class="set-toggle" id="set-bgm-toggle" role="switch" aria-checked="false" aria-label="BGM"></button>
       </div>
-      <p class="set-note">引っ張って更新では、引っ張れた合図に小さく「ポン」、更新できたら明るく「ポッ」と鳴るよ。BGMはPixabay Musicの落ち着いたジャズ系フリーBGM 6曲で、既定はOFF。曲が最後までいくか、引っ張って更新すると次の曲に進むよ。ON／OFFはこの端末に保存され、ONのまま開き直すと開いた直後から鳴らそうとするよ。iPhoneの自動再生制限で止められたときは、画面のどこかを最初に触った（スクロールした）タイミングで、ふわっとフェードインして鳴り始めるよ。Googleマップなど外部リンクから戻ってきたときも自動で復活して、BGMはフェードインで戻るよ。マナーモード（消音）中はどちらも鳴らないよ。</p>
+      <p class="set-note">引っ張って更新では、引っ張れた合図に小さく「ポン」、更新できたら明るく「ポッ」と鳴るよ。BGMはPixabay Musicの落ち着いたジャズ系フリーBGM 6曲で、既定はOFF。曲が最後までいくか、引っ張って更新すると次の曲に進むよ。引っ張って更新で新しい版が無いときは読み込み直さないので、BGMは止まらず次の曲に進むよ。ON／OFFはこの端末に保存され、ONのまま開き直すと開いた直後から鳴らそうとするよ。iPhoneの自動再生制限で止められたときは、画面のどこかを最初に触った（スクロールした）タイミングで、ふわっとフェードインして鳴り始めるよ。Googleマップなど外部リンクから戻ってきたときも自動で復活して、BGMはフェードインで戻るよ。マナーモード（消音）中はどちらも鳴らないよ。</p>
       <button type="button" class="set-wide" id="set-sfx-test">🔊 試しに鳴らす</button>
     </section>
 
@@ -1178,6 +1178,9 @@ var audioUnlocked = false;
    画面を離れたか、復活の試行が進行中かを覚えておく */
 var audioEverUnlocked = false, audioWentAway = false;
 var audioReviving = false, audioReviveSeq = 0, audioRevivePending = false;
+/* 操作の中で音声を作り直した回数（解禁できたら戻す）。
+   作り直しを繰り返して曲の読み込みを邪魔しないよう上限を付ける */
+var audioRebuildTries = 0, lastAudioRebuildAt = 0;
 function ensureAudioContext(){
   if(document.hidden) return null;
   try{
@@ -1218,6 +1221,7 @@ function ensureAudioContext(){
         if(ctx.state === "running"){
           audioUnlocked = true;
           audioEverUnlocked = true;
+          audioRebuildTries = 0;
           if(typeof bgmEnabled !== "undefined" && bgmEnabled
              && !document.hidden) startBgm();
         }else{
@@ -1228,6 +1232,7 @@ function ensureAudioContext(){
     if(audioCtx.state === "running"){
       audioUnlocked = true;
       audioEverUnlocked = true;
+      audioRebuildTries = 0;
     }else if(audioCtx.state === "suspended"
              || audioCtx.state === "interrupted"){
       var pr = audioCtx.resume();
@@ -2008,7 +2013,9 @@ function scheduleAudioUnlockRetries(){
     unlockAudio();
   }, 400);
 }
-function handleAudioGesture(){
+/* allowRebuild: 指が触れている操作（タッチ・クリック等）なら真。
+   慣性スクロールやホイールだけのときは偽で、再開の試行だけにする */
+function handleAudioGesture(allowRebuild){
   if(audioRevivePending){
     /* 戻ってきたとき自動で復活できなかった分を、操作の中で
        音声を作り直して確実に戻す。BGMはフェードインで始まる */
@@ -2021,14 +2028,34 @@ function handleAudioGesture(){
     }
     scheduleAudioUnlockRetries();
   }else if(audioNeedsUnlock()){
-    unlockAudio();
+    /* 読み込み時に作って止められたままの音声は、スクロール開始の
+       タッチでは再開（resume）が空振りすることがある（タップなら
+       通る）。操作の中で音声そのものを作り直すと、その瞬間の
+       「触った」判定で最初から鳴る状態になりやすいので、
+       止まったままのときはまず作り直して試す。
+       曲のバイト列は覚えたままなので、作り直しても取得し直しには
+       ならない。繰り返し作り直して読み込みを邪魔しないよう、
+       間隔と回数に上限を付ける（上限後は今まで通り再開を試す） */
+    var now = Date.now();
+    if(allowRebuild && audioCtx && audioCtx.state !== "running"
+       && audioRebuildTries < 3 && now - lastAudioRebuildAt > 700){
+      audioRebuildTries++;
+      lastAudioRebuildAt = now;
+      var fresh = rebuildAudioContext();
+      if(fresh){
+        playSilentBuffer(fresh);
+        if(bgmEnabled) startBgm();
+      }
+    }else{
+      unlockAudio();
+    }
     scheduleAudioUnlockRetries();
   }
 }
 ["pointerdown", "pointerup", "touchstart", "touchend",
  "mousedown", "mouseup", "click", "keydown", "gesturestart"]
 .forEach(function(type){
-  document.addEventListener(type, handleAudioGesture,
+  document.addEventListener(type, function(){ handleAudioGesture(true); },
     {passive:true, capture:true});
 });
 /* 指を滑らせている間（スクロール中）も解禁を試す。
@@ -2042,7 +2069,7 @@ function handleAudioMove(e){
   var now = Date.now();
   if(!audioRevivePending && now - lastAudioMoveAt < 200) return;
   lastAudioMoveAt = now;
-  handleAudioGesture();
+  handleAudioGesture(true);
 }
 ["touchmove", "pointermove", "touchcancel", "pointercancel"]
 .forEach(function(type){
@@ -4217,6 +4244,8 @@ window.addEventListener("resize", positionTour);
      スクロール位置を控えておき、更新後に同じ場所へ戻す
    ============================================================ */
 var RESTORE_KEY = "fukuoka-list-restore-v1";
+/* 引っ張って更新で前回取りに行った中身の目印（版＋長さ＋ハッシュ） */
+var PTR_SIG_KEY = "fukuoka-list-ptr-sig-v1";
 function pageUrlForCheck(){
   try{
     var u = new URL(window.location.href);
@@ -4236,7 +4265,9 @@ function saveRestoreState(){
 }
 
 /* 引っ張って更新：ページ一番上で下に引っ張ると、回るラーメンと
-   一緒に再読み込みする。通信できないときは再読み込みせず知らせる */
+   一緒に最新版を確かめる。新しい版が出ていれば再読み込みし、
+   同じ版なら再読み込みせずに完了する（音の許可を切らないため）。
+   通信できないときは再読み込みせず知らせる */
 (function(){
   var ptr = document.getElementById("ptr");
   var ptrText = document.getElementById("ptr-text");
@@ -4291,14 +4322,51 @@ function saveRestoreState(){
     ptr.classList.add("show");
     ptr.style.transform = "translate(-50%,14px)";
     ptrText.textContent = "更新中…";
-    /* 更新できたら明るく「ポッ」と鳴らしてから再読み込みする。
-       効果音OFFなら今まで通り即時 */
+    /* まず最新版を取りに行って、版が変わっているか確かめる。
+       同じ版なら再読み込みしない：再読み込みすると音の許可が
+       切れてしまい、その後のスクロールではBGMが鳴り始めず、
+       どこかタップするまで無音になることがあるため。
+       同じ版のときは、みんなの♡を取り直してBGMを次の曲へ
+       進めるだけにして、音は止めない。
+       版が変わっていたら今まで通り、明るく「ポッ」と鳴らして
+       から再読み込みする（効果音OFFなら即時） */
     fetch(pageUrlForCheck(), {cache:"no-store"}).then(function(res){
       if(!res.ok) throw new Error("bad response");
+      return res.text();
+    }).then(function(html){
+      var m = html.match(/<meta name="app-version" content="([^"]+)"/);
+      var curMeta = document.querySelector('meta[name="app-version"]');
+      var cur = curMeta ? curMeta.getAttribute("content") : null;
+      /* 版の付け忘れがあっても取りこぼさないよう、前回取りに行った
+         中身の目印（長さ＋簡単なハッシュ）とも比べる。
+         目印が無い初回は版の一致だけで判断する */
+      var hash = 0;
+      for(var i = 0; i < html.length; i++)
+        hash = ((hash << 5) - hash + html.charCodeAt(i)) | 0;
+      var sig = (m ? m[1] : "") + ":" + html.length + ":" + hash;
+      var prevSig = null;
+      try{ prevSig = localStorage.getItem(PTR_SIG_KEY); }catch(e){}
+      try{ localStorage.setItem(PTR_SIG_KEY, sig); }catch(e){}
+      var sameVersion = !!(m && cur && m[1] === cur
+        && (!prevSig || prevSig === sig));
       var popMs = playPop();
+      if(sameVersion){
+        ptrText.textContent = "更新完了";
+        fetchShared({quiet:true});
+        /* 引っ張って更新したらBGMは次の曲へ（再読み込みなしでも同じ）。
+           止めてから番号を進めると、続き位置が残らず頭から始まる */
+        stopBgm();
+        advanceBgmTrack();
+        if(bgmEnabled) startBgm();
+        setTimeout(function(){
+          refreshing = false;
+          hidePtr();
+          ptrText.textContent = "引っ張って更新";
+        }, Math.max(popMs, 700));
+        return;
+      }
       setTimeout(function(){
-        /* 引っ張って更新したらBGMは次の曲へ。
-           番号を保存してから再読み込みするので、
+        /* 番号を保存してから再読み込みするので、
            開き直した先で次の曲がフェードインする */
         advanceBgmTrack();
         saveRestoreState();
