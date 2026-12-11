@@ -873,37 +873,32 @@ html,body{overscroll-behavior-y:contain}
       <h3 id="set-name-h">👤 お名前</h3>
       <div class="set-row">
         <span class="set-main"><strong id="set-name-value">未設定</strong>
-        <small id="set-name-note">♡を付けると「〇〇さんが登録」とみんなに表示されるよ</small></span>
+        <small id="set-name-note">♡に表示される名前</small></span>
         <button type="button" class="set-action" id="set-name-btn">登録する</button>
       </div>
     </section>
 
     <section class="set-sec" aria-labelledby="set-notify-h">
       <h3 id="set-notify-h">🔔 通知</h3>
-      <p class="set-note">新しい候補や新機能のお知らせを、スマホのポップアップ通知で受け取れるよ。ONにすると、アプリを閉じている間も届くよ。</p>
       <div class="set-status" id="set-notify-status" aria-live="polite"></div>
       <div class="set-row" id="set-notify-perm-row">
         <span class="set-main"><strong>プッシュ通知</strong>
-        <small id="set-notify-perm-note">ONにすると、閉じている間も届くよ</small></span>
+        <small id="set-notify-perm-note">閉じている間も届く</small></span>
         <button type="button" class="set-action" id="set-notify-enable">通知をONにする</button>
         <button type="button" class="set-action ghost" id="set-notify-test" hidden>テスト通知</button>
       </div>
       <div class="set-row">
-        <span class="set-main"><strong>🆕 新しい候補のお知らせ</strong>
-        <small>候補が追加されたら知らせるよ</small></span>
+        <span class="set-main"><strong>🆕 新しい候補</strong></span>
         <button type="button" class="set-toggle" id="set-notify-candidates" role="switch" aria-checked="true" aria-label="新しい候補のお知らせ"></button>
       </div>
       <div class="set-row">
-        <span class="set-main"><strong>✨ 新機能・アップデート</strong>
-        <small>新しい機能や新しい版が出たら知らせるよ</small></span>
+        <span class="set-main"><strong>✨ 新機能・アップデート</strong></span>
         <button type="button" class="set-toggle" id="set-notify-updates" role="switch" aria-checked="true" aria-label="新機能・アップデートのお知らせ"></button>
       </div>
       <div class="set-row">
-        <span class="set-main"><strong>♥ みんなの♡</strong>
-        <small>ほかの人が♡を付けたら知らせるよ</small></span>
+        <span class="set-main"><strong>♥ みんなの♡</strong></span>
         <button type="button" class="set-toggle" id="set-notify-hearts" role="switch" aria-checked="true" aria-label="みんなの♡のお知らせ"></button>
       </div>
-      <p class="set-note">「通知をONにする」をタップして端末の確認で許可すると、プッシュ通知の購読が登録されて、アプリを閉じている間もポップアップが届くようになるよ。iPhoneの人は、ホーム画面に追加して、そこから開くと通知をONにできるよ（iOS 16.4以降）。下の項目ごとに受け取るお知らせを選べて、「通知をOFFにする」で購読を解除できるよ。</p>
       <button type="button" class="set-wide" id="set-install-btn" hidden>📱 ホーム画面に追加の手順を見る</button>
     </section>
 
@@ -921,21 +916,21 @@ html,body{overscroll-behavior-y:contain}
       <h3 id="set-sfx-h">🔊 効果音・BGM</h3>
       <div class="set-row">
         <span class="set-main"><strong>効果音</strong>
-        <small id="set-sfx-note">タップや♡、チュートリアル、引っ張って更新のときに軽く鳴るよ</small></span>
+        <small id="set-sfx-note">タップなどで鳴る</small></span>
         <button type="button" class="set-toggle" id="set-sfx-toggle" role="switch" aria-checked="true" aria-label="効果音"></button>
       </div>
       <div class="set-row">
         <span class="set-main"><strong>🎵 BGM</strong>
-        <small id="set-bgm-note">OFFだよ。ONにすると、落ち着いたジャズ系フリーBGM 11曲が小さい音量で流れるよ</small></span>
+        <small id="set-bgm-note">ジャズ系11曲</small></span>
         <button type="button" class="set-toggle" id="set-bgm-toggle" role="switch" aria-checked="false" aria-label="BGM"></button>
       </div>
-      <p class="set-note">引っ張って更新では、引っ張れた合図に小さく「ポン」、更新できたら明るく「ポッ」と鳴るよ。BGMはPixabay Musicの落ち着いたジャズ系フリーBGM 11曲で、既定はOFF。曲が最後までいくか、引っ張って更新すると次の曲に進むよ。引っ張って更新で新しい版が無いときは読み込み直さないので、BGMは止まらず次の曲に進むよ。ON／OFFはこの端末に保存され、ONのまま開き直すと開いた直後から鳴らそうとするよ。iPhoneの自動再生制限で止められたときは、画面のどこかを最初に触った（スクロールした）タイミングで、ふわっとフェードインして鳴り始めるよ。Googleマップなど外部リンクから戻ってきたときも自動で復活して、BGMはフェードインで戻るよ。どちらもメディア再生扱いにはしていないので、マナーモード（消音スイッチON）中は効果音もBGMも鳴らないよ。</p>
+      <p class="set-note">マナーモード中は鳴らないよ。</p>
       <button type="button" class="set-wide" id="set-sfx-test">🔊 試しに鳴らす</button>
     </section>
 
     <section class="set-sec" aria-labelledby="set-members-h">
       <h3 id="set-members-h">👥 共有メンバー</h3>
-      <p class="set-note">♡を付けた人がここに表示されるよ（数字は付けた♡の数）。まだ♡を付けていない人は表示されないよ。</p>
+      <p class="set-note">数字は♡の数</p>
       <div class="member-list" id="set-member-list" aria-live="polite"></div>
       <button type="button" class="set-wide" id="set-members-retry" hidden>もう一度読み込む</button>
     </section>
@@ -3656,9 +3651,7 @@ function updateSettingsUI(){
   var nameValue = document.getElementById("set-name-value");
   if(!nameValue) return;
   nameValue.textContent = myName ? myName + "さん" : "未設定";
-  document.getElementById("set-name-note").textContent = myName
-    ? "これから付ける♡はこのお名前で表示されるよ"
-    : "♡を付けると「〇〇さんが登録」とみんなに表示されるよ";
+  document.getElementById("set-name-note").textContent = "♡に表示される名前";
   document.getElementById("set-name-btn").textContent = myName ? "名前を変更" : "登録する";
 
   var perm = notifyPermission();
@@ -3670,61 +3663,59 @@ function updateSettingsUI(){
   enableBtn.disabled = !!pushBusy;
   enableBtn.classList.remove("ghost");
   if(pushBusy){
-    status.textContent = pushBusyLabel === "解除中…"
-      ? "通知をOFFにしているよ…ちょっと待ってね。"
-      : "通知を登録しているよ…ちょっと待ってね。";
-    permNote.textContent = "処理中だよ";
+    status.textContent = "処理中…";
+    permNote.textContent = "処理中";
     enableBtn.hidden = false; enableBtn.textContent = pushBusyLabel || "登録中…";
     testBtn.hidden = true;
   }else if(pushSubscription && !pushError){
     status.className = "set-status ok";
-    status.textContent = "🔔 プッシュ通知はONだよ。アプリを閉じている間も届くよ。下の項目ごとにオン／オフできるよ。";
-    permNote.textContent = "購読登録済み";
+    status.textContent = "🔔 ONだよ";
+    permNote.textContent = "閉じている間も届く";
     enableBtn.hidden = false; enableBtn.textContent = "通知をOFFにする";
     enableBtn.classList.add("ghost");
     testBtn.hidden = false;
   }else if(pushError){
     status.textContent = pushError;
-    permNote.textContent = "まだ登録できていないよ";
+    permNote.textContent = "未登録";
     enableBtn.hidden = false; enableBtn.textContent = "通知をONにする";
     testBtn.hidden = perm !== "granted";
   }else if(needsHomeScreenForPush()){
-    status.textContent = "iPhoneでは、ホーム画面に追加して、そこから開くと通知をONにできるよ（iOS 16.4以降）。下の手順を見てみてね。";
-    permNote.textContent = "ホーム画面から開いてね";
+    status.textContent = "ホーム画面に追加して、そこから開いてね（iOS 16.4以降）";
+    permNote.textContent = "まだOFF";
     enableBtn.hidden = false; enableBtn.textContent = "通知をONにする";
     testBtn.hidden = true;
   }else if(!pushSupported()){
     if(perm === "granted"){
       status.className = "set-status ok";
-      status.textContent = "🔔 通知の許可はできているよ。ただ、このブラウザではプッシュ通知が使えないから、届くのは開いている間だけだよ。";
-      permNote.textContent = "開いている間だけ届くよ";
+      status.textContent = "🔔 開いている間だけ届くよ";
+      permNote.textContent = "許可済み";
       enableBtn.hidden = true; testBtn.hidden = false;
     }else if(perm === "denied"){
-      status.textContent = "通知がブロックされているよ。端末やブラウザの設定から、このサイトの通知を許可してね。";
-      permNote.textContent = "ブロック中";
+      status.textContent = "ブロック中。端末の設定で許可してね";
+      permNote.textContent = "許可が必要";
       enableBtn.hidden = false; enableBtn.textContent = "許可のしかた";
       testBtn.hidden = true;
     }else{
       status.textContent = isStandalone()
-        ? "この端末ではプッシュ通知（閉じている間の通知）が使えないみたい（iPhoneはiOS 16.4以降が必要だよ）。"
-        : "このブラウザではプッシュ通知（閉じている間の通知）が使えないみたい。ホーム画面に追加して開くと使えることがあるよ。";
-      permNote.textContent = "この開き方では使えないよ";
+        ? "この端末では使えないよ（iOS 16.4以降）"
+        : "このブラウザでは使えないよ。ホーム画面に追加してみてね";
+      permNote.textContent = "未対応";
       enableBtn.hidden = false; enableBtn.textContent = "通知をONにする";
       testBtn.hidden = true;
     }
   }else if(perm === "denied"){
-    status.textContent = "通知がブロックされているよ。端末やブラウザの設定から、このサイトの通知を許可してね。";
-    permNote.textContent = "ブロック中";
+    status.textContent = "ブロック中。端末の設定で許可してね";
+    permNote.textContent = "許可が必要";
     enableBtn.hidden = false; enableBtn.textContent = "許可のしかた";
     testBtn.hidden = true;
   }else if(perm === "granted"){
-    status.textContent = "通知の許可はできているよ。あと「通知をONにする」をタップすると、プッシュ購読が登録されて、アプリを閉じている間も届くようになるよ。";
-    permNote.textContent = "まだ購読登録されていないよ";
+    status.textContent = "あと「通知をONにする」をタップしてね";
+    permNote.textContent = "未登録";
     enableBtn.hidden = false; enableBtn.textContent = "通知をONにする";
     testBtn.hidden = false;
   }else{
-    status.textContent = "まだ通知はOFFだよ。「通知をONにする」をタップして、端末の確認で許可してね。";
-    permNote.textContent = "ONにすると、閉じている間も届くよ";
+    status.textContent = "まだOFFだよ";
+    permNote.textContent = "閉じている間も届く";
     enableBtn.hidden = false; enableBtn.textContent = "通知をONにする";
     testBtn.hidden = true;
   }
@@ -3738,13 +3729,10 @@ function updateSettingsUI(){
   document.getElementById("set-sfx-toggle")
     .setAttribute("aria-checked", String(!!sfxEnabled));
   document.getElementById("set-sfx-note").textContent = sfxEnabled
-    ? "ONだよ。タップや♡、チュートリアル、引っ張って更新のときに軽く鳴るよ"
-    : "OFFだよ。操作しても音は鳴らないよ";
+    ? "タップなどで鳴る" : "鳴らない";
   document.getElementById("set-bgm-toggle")
     .setAttribute("aria-checked", String(!!bgmEnabled));
-  document.getElementById("set-bgm-note").textContent = bgmEnabled
-    ? "ONだよ。落ち着いたジャズ系フリーBGM 11曲が、小さい音量で流れるよ。曲が終わるか引っ張って更新すると次の曲に進むよ"
-    : "OFFだよ。ONにすると、落ち着いたジャズ系フリーBGM 11曲が小さい音量で流れるよ";
+  document.getElementById("set-bgm-note").textContent = "ジャズ系11曲";
 
   document.querySelectorAll("[data-theme-pref]").forEach(function(b){
     var on = b.getAttribute("data-theme-pref") === themePref;
@@ -3753,9 +3741,7 @@ function updateSettingsUI(){
   });
   var isDarkNow = document.documentElement.dataset.theme === "dark";
   document.getElementById("set-theme-note").textContent =
-    themePref === "auto"
-      ? "端末の設定に合わせているよ（今は" + (isDarkNow ? "ダーク" : "ライト") + "表示）。"
-      : "今は" + (isDarkNow ? "ダーク" : "ライト") + "表示だよ。この端末に保存されるよ。";
+    "今は" + (isDarkNow ? "ダーク" : "ライト") + "表示";
 
   var list = document.getElementById("set-member-list");
   var retry = document.getElementById("set-members-retry");
@@ -3768,12 +3754,12 @@ function updateSettingsUI(){
             + (m.name === myName ? ' <span class="member-you">あなた</span>' : "")
             + ' <span class="member-hearts">♥ ' + m.hearts + "</span></span>";
         }).join("")
-      : '<span class="set-note">まだ誰も♡を付けていないよ。お名前を登録して♡を付けると、ここに表示されるよ。</span>';
+      : '<span class="set-note">まだ誰も付けていないよ</span>';
   }else if(sharedError){
-    list.innerHTML = '<span class="set-note">メンバーを読み込めなかったよ。通信環境を確認してね。</span>';
+    list.innerHTML = '<span class="set-note">読み込めなかったよ</span>';
     retry.hidden = false;
   }else{
-    list.innerHTML = '<span class="set-note">メンバーを読み込んでいるよ…</span>';
+    list.innerHTML = '<span class="set-note">読み込み中…</span>';
     retry.hidden = true;
   }
   var v = appVersion();
