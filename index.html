@@ -1,0 +1,1622 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/f277e7b4bafe.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/42a84e15ae07.png">
+<link rel="manifest" href="data:application/octet-stream;base64,eyJiYWNrZ3JvdW5kX2NvbG9yIjoiI2ZmZjNmOCIsImRlc2NyaXB0aW9uIjoiMjAyNuW5tDEy5pyIMzDml6XjgJwyMDI35bm0MeaciDLml6Xjga7npo/lsqHml4XooYzjgafjgIHjgb/jgpPjgarjgafpm4bjgoHjgZ/lgJnoo5zjg6rjgrnjg4giLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsImljb25zIjpbeyJwdXJwb3NlIjoiYW55Iiwic2l6ZXMiOiIxOTJ4MTkyIiwic3JjIjoiaWNvbnMvaWNvbi0xOTIucG5nIiwidHlwZSI6ImltYWdlL3BuZyJ9LHsicHVycG9zZSI6ImFueSIsInNpemVzIjoiNTEyeDUxMiIsInNyYyI6Imljb25zL2ljb24tNTEyLnBuZyIsInR5cGUiOiJpbWFnZS9wbmcifSx7InB1cnBvc2UiOiJtYXNrYWJsZSIsInNpemVzIjoiNTEyeDUxMiIsInNyYyI6Imljb25zL2ljb24tbWFza2FibGUtNTEyLnBuZyIsInR5cGUiOiJpbWFnZS9wbmcifV0sImxhbmciOiJqYSIsIm5hbWUiOiLnpo/lsqHml4XooYwg5YCZ6KOc44Oq44K544OIIiwib3JpZW50YXRpb24iOiJwb3J0cmFpdCIsInNjb3BlIjoiLi4vIiwic2hvcnRfbmFtZSI6Iuemj+WyoeaXheihjCIsInN0YXJ0X3VybCI6Ii4uL2luZGV4Lmh0bWwiLCJ0aGVtZV9jb2xvciI6IiNkODFiNjAifQ==">
+<meta name="theme-color" content="#d81b60">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="福岡旅行">
+<title>福岡旅行 候補リスト</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff3f8; --toolbar-bg:#fff0f6; --card:#ffffff; --ink:#3a2430; --sub:#75596a; --line:#f3c9dc;
+  --accent:#d81b60; --accent-ink:#ffffff; --navy:#6c4bd8; --chip:#ffe3ef; --chip-on:#6c4bd8;
+  --warn-bg:#fff3d6; --warn-ink:#7a4a00; --star:#e8890c; --heart:#e8437a;
+  --hero-a:#ffd9ec; --hero-b:#ffe3c2; --hero-c:#c9f2e4;
+  --shadow:0 2px 8px rgba(216,27,96,.10);
+}
+@media (prefers-color-scheme:dark){
+  /* dark-mode devices get the same bright, easy-to-read palette:
+     warm cream background, white cards, dark text; pop comes from accents */
+  :root{--bg:#fff8f0;--toolbar-bg:#fff3e6;--card:#ffffff;--ink:#33222b;--sub:#6e5563;--line:#f0c9d8;
+  --accent:#d81b60;--accent-ink:#ffffff;--navy:#5b3fd4;--chip:#ffe3ef;--chip-on:#5b3fd4;
+  --warn-bg:#fff0cf;--warn-ink:#6e4400;--star:#c96f04;--heart:#e8437a;
+  --hero-a:#ffd3e8;--hero-b:#ffe0b8;--hero-c:#bdeedd;
+  --shadow:0 2px 8px rgba(216,27,96,.12);}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);
+  background:linear-gradient(180deg,#ffeef6 0,#e6f7ff 340px,#fff8e6 720px,#fff3f8 1100px);
+  font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+  font-size:17px;line-height:1.55;
+  padding-bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+@media (prefers-color-scheme:dark){
+  body{background:linear-gradient(180deg,#fff1e6 0,#e8f6ff 340px,#fff6dd 720px,#fff8f0 1100px);}
+}
+a{color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px}
+@media(min-width:900px){.wrap{max-width:880px}}
+
+/* intro */
+.intro{position:relative;padding:14px 0 2px}
+/* soft gradient backdrop behind the whole header, fading out downward */
+.intro::before{content:"";position:absolute;z-index:0;top:0;left:50%;transform:translateX(-50%);
+  width:100vw;max-width:1100px;height:calc(100% + 36px);pointer-events:none;
+  background:linear-gradient(180deg,var(--hero-a) 0%,var(--hero-b) 42%,var(--hero-c) 78%,transparent 100%);
+  -webkit-mask-image:linear-gradient(180deg,#000 52%,transparent 98%);
+  mask-image:linear-gradient(180deg,#000 52%,transparent 98%);
+  opacity:var(--hero-fade,1)}
+.intro>*{position:relative;z-index:1}
+/* motif band: its own reserved strip under the title, so the illustration
+   is never covered by the title card, the link button or the notice */
+.hero-art{z-index:0;width:min(100vw,1100px);height:122px;
+  margin:6px calc(50% - min(50vw,550px)) 0;pointer-events:none;overflow:hidden;
+  background:linear-gradient(180deg,transparent 0%,var(--hero-a) 16%,var(--hero-b) 52%,var(--hero-c) 86%,transparent 100%);
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 84%,transparent 100%);
+  mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 84%,transparent 100%);
+  will-change:opacity,transform}
+.hero-art svg{display:block;width:100%;height:100%}
+@media(max-width:640px){.hero-art{height:84px}}
+.intro-text{max-width:640px;background:color-mix(in srgb,var(--card) 62%,transparent);
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  border-radius:18px;padding:12px 16px 13px}
+.intro h1{font-size:25px;font-weight:900;margin:0 0 3px;letter-spacing:.01em;
+}
+.intro p{margin:0;color:var(--ink);font-size:15px;font-weight:700;
+}
+.intro .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.intro .row>*{flex:1 1 170px;justify-content:center;text-align:center;white-space:nowrap}
+.pill-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 16px;
+  border-radius:999px;background:var(--navy);color:#fff;font-weight:900;font-size:15px;text-decoration:none;
+  box-shadow:0 3px 0 rgba(58,36,48,.25)}
+@media(prefers-color-scheme:dark){.pill-link{background:#5b3fd4;color:#fff}}
+.pill-link.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.notice{margin:10px 0 2px;background:var(--warn-bg);color:var(--warn-ink);border-radius:14px;
+  font-size:15.5px;font-weight:700;overflow:hidden}
+.notice-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
+  min-height:50px;padding:10px 16px;text-align:left;font-weight:900;color:inherit}
+.notice-chev{flex:none;font-size:19px;transition:transform .3s}
+.notice.open .notice-chev{transform:rotate(180deg)}
+.notice-body{display:grid;grid-template-rows:0fr;visibility:hidden;
+  transition:grid-template-rows .36s cubic-bezier(.4,0,.2,1),visibility 0s linear .36s}
+.notice.open .notice-body{grid-template-rows:1fr;visibility:visible;
+  transition:grid-template-rows .36s cubic-bezier(.4,0,.2,1)}
+.notice-inner{overflow:hidden;min-height:0}
+.notice-pad{padding:0 16px 14px}
+.notice ul{margin:6px 0 0;padding-left:1.2em;font-weight:500}
+.notice li{margin:2px 0}
+@media(prefers-reduced-motion:reduce){.notice-body,.notice-chev{transition:none}}
+
+/* sticky toolbar: opaque at all times; its translateY follows the scroll
+   amount 1:1 (hides while scrolling down, returns only on a fast flick up,
+   then snaps open/closed when scrolling stops). No opacity fade. */
+.toolbar{position:sticky;top:0;z-index:30;background:var(--toolbar-bg);
+  padding:8px 14px 4px;margin:6px -14px 0;will-change:transform;
+  transition:box-shadow .3s ease}
+.toolbar.settling{transition:transform .38s cubic-bezier(.32,.72,.24,1),box-shadow .3s ease}
+.toolbar.is-floating{box-shadow:0 12px 26px rgba(23,32,46,.18);
+  border-bottom:1.5px solid var(--line);border-radius:0 0 18px 18px}
+@media(prefers-reduced-motion:reduce){.toolbar.settling{transition:none}}
+.searchbox{display:flex;align-items:center;gap:8px;background:var(--card);
+  border:2px solid var(--line);border-radius:999px;padding:0 6px 0 16px;box-shadow:var(--shadow)}
+.searchbox:focus-within{border-color:var(--accent)}
+.searchbox .icon{font-size:20px;color:var(--sub);flex:none}
+.searchbox input{flex:1;min-width:0;border:none;outline:none;background:none;color:var(--ink);
+  font:inherit;font-size:16.5px;height:46px}
+.searchbox input::placeholder{color:var(--sub)}
+.clear-btn{flex:none;width:44px;height:44px;border-radius:12px;font-size:20px;color:var(--sub);display:none}
+.clear-btn.show{display:block}
+.sortrow{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-top:6px}
+.sort-btn{min-height:40px;border-radius:999px;background:var(--chip);font-size:14.5px;font-weight:900;padding:5px 2px}
+.sort-btn:nth-child(1){background:#ffe3ef}.sort-btn:nth-child(2){background:#fff0c2}
+.sort-btn:nth-child(3){background:#d9f2e4}.sort-btn:nth-child(4){background:#dbeafe}
+@media(prefers-color-scheme:dark){
+  .sort-btn:nth-child(1){background:#ffd9e8}.sort-btn:nth-child(2){background:#ffe9ad}
+  .sort-btn:nth-child(3){background:#c8ecd9}.sort-btn:nth-child(4){background:#cfe4ff}}
+.sort-btn.on{background:var(--chip-on);color:#fff}
+@media(prefers-color-scheme:dark){.sort-btn.on{color:#fff}}
+.sort-btn.nearby{color:var(--accent)}
+.sort-btn.nearby.on{background:var(--accent);color:var(--accent-ink)}
+.geo-status{display:none;margin-top:8px;background:var(--card);border:2px solid var(--accent);
+  border-radius:14px;padding:10px 12px;font-size:15px;font-weight:700;line-height:1.45}
+.geo-status.show{display:block}
+.geo-status.error{border-color:var(--line);background:var(--warn-bg);color:var(--warn-ink)}
+.geo-status .geo-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.geo-status .geo-actions button{min-height:48px;padding:8px 16px;border-radius:999px;
+  background:var(--chip);color:var(--ink);font-size:15.5px;font-weight:900}
+.geo-status .geo-actions button.primary{background:var(--accent);color:var(--accent-ink)}
+.meta .dist{color:var(--accent);font-weight:900}
+.countline{display:flex;justify-content:space-between;align-items:center;margin-top:1px;
+  color:var(--sub);font-size:13.5px;font-weight:700}
+.countline button{color:var(--accent);font-weight:900;min-height:34px;padding:3px 4px;font-size:14px}
+
+/* genre / area pulldowns: side by side, compact */
+.select-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.select-wrap{position:relative;min-width:0}
+.select-wrap::after{content:"▾";position:absolute;right:9px;top:50%;transform:translateY(-50%);
+  pointer-events:none;color:var(--accent);font-size:17px;font-weight:900}
+.select-wrap select{width:100%;height:46px;appearance:none;-webkit-appearance:none;
+  border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);
+  font:inherit;font-size:13.5px;font-weight:900;padding:0 24px 0 10px;box-shadow:var(--shadow);
+  text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.select-wrap select:focus{outline:3px solid var(--accent);outline-offset:1px}
+.select-wrap.genre select{border-color:#f2a9c6}
+.select-wrap.area select{border-color:#9fd8c9}
+@media(prefers-color-scheme:dark){
+  .select-wrap.genre select{border-color:#e88bb4}
+  .select-wrap.area select{border-color:#6fc7ae}}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+
+/* sections + cards */
+section{margin-top:16px}
+.sec-head{display:flex;align-items:baseline;gap:10px;margin:0 2px 8px}
+.sec-head h2{font-size:19px;font-weight:900;margin:0;display:flex;align-items:center;gap:9px}
+.sec-head .cnt{color:var(--sub);font-weight:700;font-size:15px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;
+  margin-bottom:7px;box-shadow:var(--shadow);overflow:hidden}
+.card.open{border-color:var(--accent)}
+.card-head{position:relative}
+.card-main{width:100%;text-align:left;padding:8px 88px 8px 9px;min-height:70px;
+  display:flex;align-items:center;gap:10px}
+.thumb{flex:none;width:58px;height:58px;border-radius:13px;overflow:hidden;position:relative;
+  display:flex;align-items:center;justify-content:center;font-size:27px}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.thumb img.broken{display:none}
+.card-text{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.name{font-size:16.5px;font-weight:900;line-height:1.3;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:2px 9px;color:var(--sub);font-size:13px;font-weight:700;line-height:1.35}
+.meta .genre{font-weight:900}
+.detail-photo{margin:0 0 10px;width:min(210px,58%)}
+.detail-photo-btn{position:relative;display:block;width:100%;padding:0;border-radius:13px;overflow:hidden;cursor:zoom-in}
+.detail-photo-btn img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--chip)}
+.detail-photo-btn .zoom-hint{position:absolute;right:6px;bottom:6px;background:rgba(30,16,24,.72);color:#fff;
+  font-size:12px;font-weight:900;padding:3px 9px;border-radius:999px;pointer-events:none}
+.detail-photo figcaption{font-size:12.5px;color:var(--sub);margin-top:4px;font-weight:700}
+.detail-photo figcaption a{color:var(--accent);font-weight:900}
+.meta .star{color:var(--star)}
+.meta .warn{color:var(--accent)}
+.heart{position:absolute;right:22px;top:0;bottom:0;z-index:1;
+  width:58px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+  font-size:27px;color:#c2547f}
+.heart.others{color:var(--heart)}
+.heart.on{color:var(--heart)}
+.registrants{font-size:12.5px;font-weight:900;color:#c2185b;line-height:1.35}
+.chev{position:absolute;right:7px;top:50%;transform:translateY(-50%);pointer-events:none;
+  color:var(--sub);font-size:20px;transition:transform .32s}
+.card.open .chev{transform:translateY(-50%) rotate(180deg)}
+.detail{display:grid;grid-template-rows:0fr;visibility:hidden;
+  transition:grid-template-rows .38s cubic-bezier(.4,0,.2,1),visibility 0s linear .38s}
+.card.open .detail{grid-template-rows:1fr;visibility:visible;
+  transition:grid-template-rows .38s cubic-bezier(.4,0,.2,1)}
+.detail-inner{overflow:hidden;min-height:0}
+.detail-pad{border-top:2px dashed var(--line);padding:12px 14px 14px}
+@media(prefers-reduced-motion:reduce){.detail,.chev{transition:none}}
+.drow{display:flex;gap:12px;padding:5px 0;font-size:15.5px}
+.drow dt{flex:none;width:88px;color:var(--sub);font-weight:900}
+.drow dd{margin:0;flex:1;overflow-wrap:anywhere}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:7px;min-height:52px;
+  border-radius:14px;font-size:17px;font-weight:900;text-decoration:none;padding:10px 8px;text-align:center}
+.btn.map{grid-column:1/-1;background:var(--accent);color:var(--accent-ink);font-size:18px}
+.btn.sub{background:var(--chip);color:var(--ink)}
+.empty{text-align:center;color:var(--sub);font-weight:700;padding:48px 16px;font-size:17px}
+footer{color:var(--sub);font-size:14.5px;padding:28px 2px 8px;line-height:1.7}
+footer a{font-weight:700}
+
+/* location permission sheet */
+.sheet-backdrop{position:fixed;inset:0;z-index:60;background:rgba(10,16,26,.55);
+  display:none;align-items:flex-end;justify-content:center}
+.sheet-backdrop.show{display:flex}
+.sheet{position:relative;background:var(--card);color:var(--ink);width:100%;max-width:560px;
+  border-radius:22px 22px 0 0;padding:14px 18px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  max-height:92dvh;overflow-y:auto}
+@media(min-width:640px){.sheet-backdrop{align-items:center;padding:20px}
+  .sheet{border-radius:22px}}
+.sheet-close{position:absolute;top:10px;right:12px;width:48px;height:48px;border-radius:50%;background:var(--chip);color:var(--ink);font-size:22px;font-weight:900;display:flex;align-items:center;justify-content:center;z-index:1}
+.sheet .grab{width:44px;height:5px;border-radius:99px;background:var(--line);margin:0 auto 14px}
+.sheet h2{font-size:22px;font-weight:900;margin:0 0 6px}
+.sheet p{margin:0 0 14px;color:var(--sub);font-size:15.5px;line-height:1.6}
+.geo-opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;
+  background:var(--chip);border-radius:16px;padding:16px;margin-bottom:10px;min-height:72px}
+.geo-opt .geo-ico{font-size:26px;line-height:1.2;flex:none}
+.geo-opt strong{display:block;font-size:18px;font-weight:900}
+.geo-opt small{display:block;color:var(--sub);font-size:14.5px;font-weight:700;margin-top:2px;line-height:1.5}
+.geo-opt.current{outline:3px solid var(--accent)}
+.geo-opt[hidden]{display:none}
+.sheet .cancel{width:100%;min-height:56px;border-radius:14px;font-size:17px;font-weight:900;color:var(--sub)}
+.sheet .fine{font-size:13.5px;margin:10px 2px 0}
+section{scroll-margin-top:12px}
+
+/* bottom thumb bar */
+.bottombar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card);
+  border-top:1.5px solid var(--line);
+  padding:10px 14px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+.bottombar .inner{max-width:760px;margin:0 auto;display:grid;grid-template-columns:.8fr 1.15fr 1.3fr .75fr;gap:8px}
+.bb-btn{min-height:56px;border-radius:14px;background:var(--chip);font-size:15px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;gap:5px;text-decoration:none;color:var(--ink);
+  white-space:nowrap;padding:6px 2px}
+.bb-count{font-size:13px;background:rgba(58,36,48,.10);border-radius:99px;padding:0 7px;line-height:1.5}
+.bb-btn.on .bb-count{background:rgba(255,255,255,.28)}
+.bb-btn.on{background:var(--chip-on);color:#fff}
+@media(prefers-color-scheme:dark){.bb-btn.on{color:#fff}}
+#bb-mine.on,#bb-everyone.on{background:var(--heart);color:#fff}
+
+/* photo lightbox */
+.lightbox{position:fixed;inset:0;z-index:80;background:rgba(12,8,12,.93);display:none;
+  flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  padding:18px 14px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.lightbox.show{display:flex}
+.lightbox img{max-width:min(96vw,900px);max-height:78dvh;object-fit:contain;border-radius:14px;
+  box-shadow:0 12px 44px rgba(0,0,0,.5);cursor:zoom-out;background:#1c1218}
+.lightbox .lb-cap{color:#fff;font-weight:900;font-size:16px;text-align:center;line-height:1.45}
+.lightbox .lb-cap a{color:#ffb7d5;font-size:13.5px}
+.lightbox .lb-close{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:14px;
+  width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;
+  font-size:26px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.lightbox .lb-hint{color:rgba(255,255,255,.75);font-size:13px;font-weight:700}
+
+/* home-screen install guide */
+.install-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;
+  border-radius:999px;background:var(--card);color:var(--accent);border:2px solid var(--accent);
+  font-weight:900;font-size:15px;box-shadow:0 3px 0 rgba(58,36,48,.18)}
+.install-btn[hidden]{display:none}
+.install-steps{margin:4px 0 12px;padding:0;list-style:none;counter-reset:step}
+.install-steps li{position:relative;padding:10px 12px 10px 56px;background:var(--chip);
+  border-radius:14px;margin-bottom:8px;font-size:15.5px;font-weight:700;line-height:1.55}
+.install-steps li::before{counter-increment:step;content:counter(step);position:absolute;left:12px;top:10px;
+  width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px}
+.install-steps .share-ico{display:inline-flex;vertical-align:-4px;width:22px;height:22px;color:#0a6cff}
+.install-sub{font-size:14.5px;color:var(--sub);font-weight:700;line-height:1.6;margin:12px 2px 0}
+.install-do{width:100%;min-height:56px;border-radius:14px;background:var(--accent);color:#fff;
+  font-size:17px;font-weight:900;margin-bottom:10px}
+.install-do[hidden]{display:none}
+
+/* shared favorites: name bar, sync status, toast, name sheet */
+.namebar{margin-top:10px;background:var(--card);border:2px solid var(--line);border-radius:14px;overflow:hidden}
+.namebar-main{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
+  min-height:48px;padding:8px 14px;text-align:left;font-size:14.5px;font-weight:900}
+.namebar-action{flex:none;color:var(--accent);font-size:13.5px;border:2px solid var(--accent);
+  border-radius:999px;padding:3px 12px;white-space:nowrap}
+.sync-status{display:none;padding:0 14px 10px;color:var(--sub);font-size:13px;font-weight:700;line-height:1.5}
+.sync-status.show{display:block}
+.sync-status.error{color:var(--warn-ink)}
+.sync-status button{color:var(--accent);font-weight:900;text-decoration:underline;padding:2px 4px}
+.toast{position:fixed;left:50%;transform:translate(-50%,16px);z-index:90;
+  bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:#3a2430;color:#fff;font-size:14.5px;font-weight:700;line-height:1.5;
+  padding:12px 18px;border-radius:14px;max-width:min(92vw,480px);text-align:center;
+  opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
+  box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+.name-label{display:block;font-size:14px;font-weight:900;color:var(--sub);margin:0 0 6px}
+.name-input{width:100%;height:56px;border:2px solid var(--line);border-radius:14px;
+  background:var(--card);color:var(--ink);font:inherit;font-size:18px;font-weight:700;
+  padding:0 16px;margin-bottom:12px}
+.name-input:focus{outline:3px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.name-error{color:var(--accent);font-weight:900;font-size:14.5px;margin:-4px 0 12px}
+#reset[hidden]{display:none}
+.empty .empty-retry{margin-top:14px;min-height:48px;padding:8px 22px;border-radius:999px;
+  background:var(--accent);color:#fff;font-size:15.5px;font-weight:900}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="intro">
+    <div class="hero-art" id="hero-art" aria-hidden="true">
+    <svg viewBox="0 0 900 320" preserveAspectRatio="xMidYMid slice" focusable="false">
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">
+        <!-- confetti / dots -->
+        <g stroke="none">
+          <circle cx="96" cy="262" r="7" fill="#e8a200" opacity=".65"/><circle cx="196" cy="70" r="6" fill="#c73e2e" opacity=".55"/>
+          <circle cx="430" cy="52" r="8" fill="#27864a" opacity=".5"/><circle cx="586" cy="286" r="7" fill="#c2187a" opacity=".5"/>
+          <circle cx="826" cy="76" r="6" fill="#e8a200" opacity=".6"/><circle cx="770" cy="262" r="8" fill="#1d6fb8" opacity=".45"/>
+          <circle cx="330" cy="282" r="6" fill="#c73e2e" opacity=".45"/><circle cx="118" cy="168" r="5" fill="#1d6fb8" opacity=".5"/>
+          <path d="M486 34l5 12 12 2-9 8 3 12-11-7-11 7 3-12-9-8 12-2z" fill="#e8a200" opacity=".7"/>
+          <path d="M132 282l4 10 10 2-8 7 2 10-8-6-8 6 2-10-8-7 10-2z" fill="#c2187a" opacity=".6"/>
+          <path d="M756 40l4 10 10 2-8 7 2 10-8-6-8 6 2-10-8-7 10-2z" fill="#c73e2e" opacity=".55"/>
+        </g>
+        <!-- lantern string -->
+        <path d="M-10 34 Q225 94 450 44 T910 54" stroke="#1d3557" opacity=".45" stroke-width="3"/>
+        <g stroke="#1d3557" opacity=".85">
+          <ellipse cx="90" cy="58" rx="17" ry="21" fill="#ffd166"/><ellipse cx="230" cy="72" rx="17" ry="21" fill="#ff8fa3"/>
+          <ellipse cx="370" cy="58" rx="17" ry="21" fill="#8ecae6"/><ellipse cx="520" cy="54" rx="17" ry="21" fill="#ffd166"/>
+          <ellipse cx="660" cy="62" rx="17" ry="21" fill="#95d5b2"/><ellipse cx="800" cy="60" rx="17" ry="21" fill="#ff8fa3"/>
+        </g>
+        <!-- torii / Dazaifu plum -->
+        <g transform="translate(148 92) rotate(-7) scale(.84)">
+          <path d="M4 16 Q60 2 116 16 L110 34 Q60 24 10 34Z" fill="#c73e2e" stroke="#8f2a1f"/>
+          <path d="M14 58 H106" stroke="#c73e2e" stroke-width="10"/>
+          <path d="M28 34 V122 M92 34 V122" stroke="#c73e2e" stroke-width="11"/>
+          <g fill="#ffb7c5" stroke="#c2187a" stroke-width="2.5">
+            <circle cx="118" cy="66" r="11"/><circle cx="132" cy="82" r="9"/><circle cx="106" cy="84" r="8"/>
+          </g>
+        </g>
+        <!-- motsunabe pot -->
+        <g transform="translate(246 158) rotate(-9) scale(.94)">
+          <path d="M28 18 q-8-16 4-26 M58 16 q-8-16 4-26 M88 18 q-8-16 4-26" stroke="#5a6a7d" opacity=".7"/>
+          <path d="M8 34 H112 L102 92 Q60 106 18 92Z" fill="#455a64" stroke="#263238"/>
+          <ellipse cx="60" cy="34" rx="52" ry="13" fill="#ffe0b2" stroke="#263238"/>
+          <path d="M30 30 l14-8 M48 34 l14-10 M68 34 l14-10 M84 30 l12-7" stroke="#27864a" stroke-width="6"/>
+          <circle cx="42" cy="36" r="6" fill="#fff3e0" stroke="#b8860b" stroke-width="2.5"/>
+          <circle cx="76" cy="38" r="6" fill="#fff3e0" stroke="#b8860b" stroke-width="2.5"/>
+          <path d="M8 52 H-8 M112 52 H128" stroke="#263238" stroke-width="7"/>
+        </g>
+        <!-- mentaiko -->
+        <g transform="translate(350 88) rotate(14) scale(.96)">
+          <path d="M6 30 Q44 2 96 22 Q110 34 96 48 Q44 70 8 48 Q-4 38 6 30Z" fill="#ff8fa3" stroke="#c2187a"/>
+          <path d="M14 62 Q52 38 100 54 Q112 66 98 78 Q50 98 16 80 Q4 70 14 62Z" fill="#ffb7c5" stroke="#c2187a"/>
+          <g fill="#c2187a" stroke="none"><circle cx="36" cy="34" r="3"/><circle cx="58" cy="28" r="3"/><circle cx="76" cy="38" r="3"/><circle cx="44" cy="68" r="3"/><circle cx="68" cy="64" r="3"/><circle cx="84" cy="72" r="3"/></g>
+        </g>
+        <!-- Fukuoka Tower -->
+        <g transform="translate(688 46) rotate(6) scale(.94)">
+          <path d="M55 0 V26" stroke="#1d3557" stroke-width="5"/>
+          <path d="M55 24 L18 196 H92Z" fill="#bfe3f2" fill-opacity=".75" stroke="#1d6fb8"/>
+          <path d="M42 82 H68 M34 122 H76 M26 162 H84 M55 24 L34 122 M55 24 L76 122 M42 82 L76 162 M68 82 L26 162" stroke="#1d6fb8" stroke-width="3"/>
+          <rect x="34" y="52" width="42" height="18" rx="4" fill="#1d3557" stroke="none" opacity=".85"/>
+        </g>
+        <!-- yatai stall -->
+        <g transform="translate(540 82) rotate(-4) scale(.92)">
+          <path d="M2 34 L28 4 H142 L168 34Z" fill="#c73e2e" stroke="#8f2a1f"/>
+          <path d="M18 34 V118 M152 34 V118" stroke="#6d4c41" stroke-width="8"/>
+          <g fill="#fff8e1" stroke="#6d4c41" stroke-width="3">
+            <rect x="30" y="38" width="26" height="38"/><rect x="60" y="38" width="26" height="38"/>
+            <rect x="90" y="38" width="26" height="38"/><rect x="120" y="38" width="24" height="38"/>
+          </g>
+          <circle cx="43" cy="56" r="7" fill="#c73e2e" stroke="none"/><circle cx="103" cy="56" r="7" fill="#c73e2e" stroke="none"/>
+          <rect x="12" y="88" width="146" height="30" rx="5" fill="#a9744f" stroke="#6d4c41"/>
+          <circle cx="42" cy="132" r="13" fill="#37474f"/><circle cx="128" cy="132" r="13" fill="#37474f"/>
+          <ellipse cx="168" cy="66" rx="13" ry="17" fill="#ffd166" stroke="#b8860b"/>
+        </g>
+        <!-- ramen bowl -->
+        <g transform="translate(430 150) rotate(-8)">
+          <path d="M34 8 q-8-14 3-24 M66 8 q-8-14 3-24" stroke="#5a6a7d" opacity=".7" transform="translate(0 22)"/>
+          <path d="M86 2 L128 -34 M98 10 L142 -22" stroke="#6d4c41" stroke-width="5"/>
+          <path d="M88 6 q14 16 4 30 M104 2 q16 14 8 30" stroke="#e8a200" stroke-width="4"/>
+          <path d="M2 34 H132 Q124 92 67 96 Q10 92 2 34Z" fill="#1d3557" stroke="#12233a"/>
+          <ellipse cx="67" cy="34" rx="65" ry="15" fill="#ffe8c2" stroke="#12233a"/>
+          <path d="M22 34 q12-10 24 0 q12 10 24 0 q12-10 24 0 q10 8 18 2" stroke="#e8a200"/>
+          <circle cx="42" cy="32" r="11" fill="#ffffff" stroke="#e8a200" stroke-width="3"/>
+          <circle cx="42" cy="32" r="5" fill="#ffb703" stroke="none"/>
+          <circle cx="94" cy="34" r="10" fill="#ffffff" stroke="#c2187a" stroke-width="3"/>
+          <path d="M88 34 q6-7 12 0 q-6 7-12 0" stroke="#c2187a" stroke-width="2.5"/>
+          <path d="M42 100 H92" stroke="#12233a" stroke-width="7"/>
+        </g>
+        <!-- yamakasa float -->
+        <g transform="translate(262 64) rotate(5) scale(.74)">
+          <path d="M55 0 L18 34 H92Z" fill="#ffd166" stroke="#b8860b"/>
+          <circle cx="55" cy="48" r="13" fill="#ffe0bd" stroke="#6d4c41"/>
+          <path d="M55 61 V96 M34 74 L55 64 L78 52 M55 96 L38 122 M55 96 L74 120" stroke="#1d3557" stroke-width="7"/>
+          <path d="M12 34 V132 M98 34 V132" stroke="#c73e2e" stroke-width="6"/>
+          <path d="M12 44 L34 54 L12 66 M98 44 L76 54 L98 66 M12 82 L34 92 L12 104 M98 82 L76 92 L98 104" fill="#8ecae6" stroke="#1d6fb8" stroke-width="3"/>
+          <rect x="2" y="128" width="106" height="16" rx="4" fill="#6d4c41" stroke="#4e342e"/>
+          <circle cx="26" cy="156" r="13" fill="#37474f"/><circle cx="84" cy="156" r="13" fill="#37474f"/>
+        </g>
+        <!-- strawberry / amaou -->
+        <g transform="translate(492 72) rotate(13) scale(.6)">
+          <path d="M40 26 Q78 26 72 62 Q64 96 40 108 Q16 96 8 62 Q2 26 40 26Z" fill="#e63946" stroke="#a41623"/>
+          <path d="M40 28 Q28 6 8 12 Q22 30 40 28 Q58 30 72 12 Q52 6 40 28Z" fill="#40916c" stroke="#1b4332"/>
+          <g fill="#ffe5d9" stroke="none"><circle cx="28" cy="52" r="3"/><circle cx="50" cy="50" r="3"/><circle cx="40" cy="72" r="3"/><circle cx="26" cy="76" r="3"/><circle cx="54" cy="76" r="3"/></g>
+        </g>
+        <!-- gyoza + beer -->
+        <g transform="translate(160 224) rotate(-11) scale(.9)">
+          <path d="M4 44 Q34 6 70 34 Q44 58 10 56 Q0 52 4 44Z" fill="#ffe8c2" stroke="#b8860b"/>
+          <path d="M18 38 q4-8 10-4 M34 32 q4-8 10-4 M50 34 q5-7 10-2" stroke="#b8860b" stroke-width="3"/>
+        </g>
+        <g transform="translate(606 202) rotate(9) scale(.78)">
+          <path d="M10 22 H54 L50 84 H14Z" fill="#ffb703" fill-opacity=".85" stroke="#b8860b"/>
+          <path d="M54 36 q24 4 16 24 q-6 14-22 10" stroke="#b8860b"/>
+          <circle cx="18" cy="18" r="11" fill="#ffffff" stroke="#d8e0ea"/><circle cx="36" cy="12" r="13" fill="#ffffff" stroke="#d8e0ea"/><circle cx="52" cy="19" r="10" fill="#ffffff" stroke="#d8e0ea"/>
+        </g>
+        <!-- plane + waves -->
+        <g transform="translate(792 128) rotate(18)" stroke="#1d3557">
+          <path d="M2 30 Q44 8 88 26 Q46 40 8 40Z" fill="#ffffff"/>
+          <path d="M38 24 L24 2 L44 4 L54 22 M62 34 L76 52 L58 50 L48 36" fill="#8ecae6"/>
+        </g>
+        <path d="M-10 284 q30-22 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0" stroke="#1d6fb8" opacity=".55" stroke-width="5"/>
+        <path d="M-10 306 q30-22 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0" stroke="#27864a" opacity=".4" stroke-width="5"/>
+      </g>
+    </svg>
+    </div>
+    <div class="intro-text">
+      <h1>福岡旅行 候補リスト</h1>
+      <p>12/30〜1/2の旅行用。候補 <strong id="total-count"></strong> 件。タップで写真・営業時間・マップが開くよ。♡を付けると、みんなで共有できるよ。</p>
+    </div>
+    <div class="row">
+      <a class="pill-link" href="https://www.google.com/saved/list/shuq_fuDzVllxvQe3zVBZNbNzgb1IA" target="_blank" rel="noopener">元の共有リスト「福岡」を開く ↗</a>
+      <button type="button" class="install-btn" id="install-open" hidden>📱 ホーム画面に追加</button>
+    </div>
+    <div class="notice" id="notice">
+      <button type="button" class="notice-toggle" id="notice-toggle" aria-expanded="false" aria-controls="notice-body">
+        <span>⚠ 年末年始の注意点（休館・閉店情報あり）</span><span class="notice-chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="notice-body" id="notice-body"><div class="notice-inner"><div class="notice-pad">
+        年末年始は営業時間が変わるお店が多いから、出発前にマップで最新情報を確認してね。
+        <ul>
+          <li>福岡市博物館は12/28〜1/4休館で、旅行中は行けない</li>
+          <li>cafe TAKEYA（別府）と博多もつ鍋 響 大名店は閉店情報あり</li>
+          <li>OLD SOULと湯島は熊本、別府・北九州・糸島など福岡市外も混ざってる</li>
+        </ul>
+      </div></div></div>
+    </div>
+    <div class="namebar" id="namebar">
+      <button type="button" class="namebar-main" id="namebar-btn">
+        <span id="namebar-label">👤 お名前を設定すると、♡をみんなで共有できます</span>
+        <span class="namebar-action" id="namebar-action">設定する</span>
+      </button>
+      <div class="sync-status" id="sync-status" aria-live="polite"></div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="searchbox">
+      <span class="icon" aria-hidden="true">🔍</span>
+      <input id="q" type="search" placeholder="名前・エリアで検索" aria-label="検索" autocomplete="off">
+      <button class="clear-btn" id="clear-q" aria-label="検索を消す">✕</button>
+    </div>
+    <div class="select-row">
+      <div class="select-wrap genre">
+        <select id="genre-select" aria-label="ジャンルで絞り込む"></select>
+      </div>
+      <div class="select-wrap area">
+        <select id="area-select" aria-label="エリアで絞り込む"></select>
+      </div>
+    </div>
+    <div class="sortrow" role="group" aria-label="並び替え">
+      <button type="button" class="sort-btn" data-sort="genre">ジャンル順</button>
+      <button type="button" class="sort-btn" data-sort="rating">★ 評価順</button>
+      <button type="button" class="sort-btn" data-sort="name">名前順</button>
+      <button type="button" class="sort-btn nearby" data-sort="nearby">📍 近い順</button>
+    </div>
+    <div class="geo-status" id="geo-status" aria-live="polite"></div>
+    <div class="countline">
+      <span id="result-count" aria-live="polite"></span>
+      <button id="reset" type="button">絞り込みをリセット</button>
+    </div>
+  </div>
+
+  <main id="list"></main>
+
+  <footer>
+    2026年12月11日時点の共有リストをもとに作成。営業時間・料金は目安で、年末年始の変更は反映されていないものもあるよ。公式サイト・SNSのボタンは、公式と確認できたお店だけに付けている。写真は、その店・場所だと確認できた112件に付けていて、カードの小さい写真と開いたときの写真は別の写真にしている。出典は、各カードを開いたところの「写真の出典」リンクから見られるよ。確認できなかった2件は、別の店の写真を載せないよう写真なし（ジャンルの絵文字表示）にしている。
+  </footer>
+</div>
+
+<div class="sheet-backdrop" id="geo-sheet" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="geo-sheet-title">
+    <div class="grab" aria-hidden="true"></div>
+    <button type="button" class="sheet-close" id="geo-close-x" aria-label="閉じる">✕</button>
+    <h2 id="geo-sheet-title">📍 位置情報の使い方を選んでね</h2>
+    <p>現在地から近い順に並べるために位置情報を使うよ。現在地はこのページの中だけで使って、どこにも送信・保存しないよ。選び直しや停止は、あとから「📍 近い順」をもう一度タップ（長押しでもOK）してね。</p>
+    <button type="button" class="geo-opt" data-geo-mode="once">
+      <span class="geo-ico" aria-hidden="true">📌</span>
+      <span><strong>今1回だけ</strong><small>今いる場所を1回だけ調べて、近い順に並べる。移動したら「近い順」を再タップして選び直してね。</small></span>
+    </button>
+    <button type="button" class="geo-opt" data-geo-mode="watch">
+      <span class="geo-ico" aria-hidden="true">🚶</span>
+      <span><strong>ページを開いている間ずっと</strong><small>歩きながら距離と順番が自動で更新される。ページを閉じれば止まるよ。</small></span>
+    </button>
+    <button type="button" class="geo-opt" data-geo-mode="always">
+      <span class="geo-ico" aria-hidden="true">⭐</span>
+      <span><strong>今後ずっと</strong><small>次にこのページを開いたときも、自動で現在地から近い順になる。いつでも「止める」で解除できるよ。</small></span>
+    </button>
+    <button type="button" class="geo-opt" id="geo-stop" hidden>
+      <span class="geo-ico" aria-hidden="true">🛑</span>
+      <span><strong>位置情報を止める</strong><small>近い順をやめて、保存した「今後ずっと」も解除するよ。</small></span>
+    </button>
+    <button type="button" class="cancel" id="geo-cancel">やめる</button>
+    <p class="fine">選んだあと、端末やブラウザ側でも許可の確認が出ることがあるよ。その画面でも「1回だけ」「使用中のみ」などを選べるよ。</p>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="写真の拡大表示" aria-hidden="true">
+  <button type="button" class="lb-close" id="lb-close" aria-label="閉じる">✕</button>
+  <img id="lb-img" alt="">
+  <div class="lb-cap" id="lb-cap"></div>
+  <div class="lb-hint">写真か背景をタップしても戻れるよ</div>
+</div>
+
+<div class="sheet-backdrop" id="install-sheet" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="install-title">
+    <div class="grab" aria-hidden="true"></div>
+    <button type="button" class="sheet-close" id="install-close-x" aria-label="閉じる">✕</button>
+    <h2 id="install-title">📱 ホーム画面に追加しよう</h2>
+    <p>追加すると、ホーム画面に「福岡旅行」のアイコンが出て、アプリみたいにすぐ開けるよ。iPhoneの人は下の手順でOK。</p>
+    <button type="button" class="install-do" id="install-do" hidden>アプリとして追加する</button>
+    <ol class="install-steps">
+      <li>このページを <strong>Safari</strong> で開く<br>LINEやInstagramの中で開いているときは、右下や右上の「…」から「Safariで開く」を選んでね。</li>
+      <li>画面の下にある共有ボタン <svg class="share-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M7 8l5-5 5 5"/><path d="M5 13v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg>（四角から矢印が出ているマーク）をタップ</li>
+      <li>出てきたメニューを下にスクロールして、<strong>「ホーム画面に追加」</strong>をタップ</li>
+      <li>右上の<strong>「追加」</strong>をタップしたら完了。ホーム画面のアイコンから開いてね。</li>
+    </ol>
+    <p class="install-sub">Androidの人は、Chromeの右上の「⋮」メニューから「アプリをインストール」または「ホーム画面に追加」を選んでね。</p>
+    <button type="button" class="cancel" id="install-cancel">閉じる</button>
+  </div>
+</div>
+
+<div class="bottombar">
+  <div class="inner">
+    <button class="bb-btn" id="bb-all" type="button">すべて</button>
+    <button class="bb-btn" id="bb-mine" type="button">自分の♡ <span class="bb-count" id="mine-count">0</span></button>
+    <button class="bb-btn" id="bb-everyone" type="button">みんなの♡ <span class="bb-count" id="everyone-count">…</span></button>
+    <button class="bb-btn" id="bb-top" type="button">↑ 先頭へ</button>
+  </div>
+</div>
+
+<div class="sheet-backdrop" id="name-sheet" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="name-title">
+    <div class="grab" aria-hidden="true"></div>
+    <button type="button" class="sheet-close" id="name-close-x" aria-label="閉じる">✕</button>
+    <h2 id="name-title">👤 お名前を教えてください</h2>
+    <p id="name-desc">♡を付けると「〇〇さんが登録」と表示され、旅行メンバーみんなで共有されます。お名前はこの端末に保存されるので、入力は最初の一回だけです。あとから変更もできます。</p>
+    <p id="name-migrate-note" hidden></p>
+    <label class="name-label" for="name-input">お名前（みんなの画面に表示されます）</label>
+    <input id="name-input" class="name-input" type="text" maxlength="20" placeholder="例：ゴリラ" autocomplete="nickname" enterkeyhint="done">
+    <p class="name-error" id="name-error" hidden>お名前を入力してください。</p>
+    <button type="button" class="install-do" id="name-save">この名前で始める</button>
+    <button type="button" class="cancel" id="name-cancel">やめる</button>
+    <p class="fine">登録した♡は、自分で付けたものだけ外せます。ほかの人の登録は外せません。</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   場所データ（Rock編集用）
+   項目を追加・編集するときは、この DATA 配列に1件ずつ足す／直す。
+   g=ジャンル n=名前 a=エリア(大分類) d=エリア詳細 r=評価
+   h=営業時間 p=料金目安 m=メモ q=Googleマップ検索ワード
+   c=要確認フラグ links=[[表示名,URL],...] 公式サイト・SNS
+    img=サムネイル写真(assets/img/NNN.jpg) src=その出典ページURL（確認できた店だけ写真あり）
+    img2=詳細の写真(assets/img2/NNN.jpg、サムネイルとは別の写真) src2=その出典ページURL
+   ジャンル・エリアの絞り込みと件数は自動で再計算される。
+   ============================================================ */
+var DATA = [{"g": "ラーメン", "n": "めんくいや 博多駅東店", "a": "博多駅周辺", "d": "", "r": "4.3", "h": "11:00〜23:30（日11:00〜16:00）", "p": "〜1,000円", "m": "博多ラーメン・餃子定食", "q": "めんくいや 博多駅東店 博多駅周辺", "c": false, "links": [], "img": "assets/f3033ecaf936.jpg", "src": "https://tabelog.com/fukuoka/A4001/A400101/40031095/dtlrvwlst/", "img2": "assets/631bf42e0f1f.jpg", "src2": "https://co-trip.jp/spot/86060"}, {"g": "ラーメン", "n": "中華そば 月光軒（ムンライケン）", "a": "天神・大名", "d": "", "r": "4.2", "h": "11:00〜15:00／17:00〜21:00（日11:00〜15:00）", "p": "〜1,000円", "m": "天神ビルB1・昆布水つけ麺", "q": "中華そば 月光軒（ムンライケン） 天神・大名", "c": false, "links": [], "img": "assets/d2bdb0cde9af.jpg", "src": "https://ameblo.jp/magicalterry1616/entry-12767312520.html", "img2": "assets/ea932107136c.jpg", "src2": "https://ameblo.jp/act1mituoka/entry-12525671129.html"}, {"g": "ラーメン", "n": "博多醤油ラーメン 月や", "a": "博多駅周辺", "d": "", "r": "4.4", "h": "11:00〜23:00", "p": "〜1,000円", "m": "博多デイトス・博多めん街道", "q": "博多醤油ラーメン 月や 博多駅周辺", "c": false, "links": [["公式サイト", "https://tsuki-ya.net/"]], "img": "assets/a0b85b5fcd0f.jpg", "src": "http://gourmet.tsuku2.jp/shop/0000204693", "img2": "assets/b8960dc852c6.jpg", "src2": "https://devi-log.net/tsukiya_deitos/"}, {"g": "ラーメン", "n": "麺屋たいそん 博多駅前創業店", "a": "博多駅周辺", "d": "", "r": "4.1", "h": "11:00〜24:00（金・土〜翌1:00）", "p": "1,000円前後", "m": "辛いラーメンが人気", "q": "麺屋たいそん 博多駅前創業店 博多駅周辺", "c": false, "links": [], "img": "assets/5a8729d87d37.jpg", "src": "https://arne.media/gourmet/184609/", "img2": "assets/6f8a2e4e7a02.jpg", "src2": "https://www.lavietaste.com/en/restaurant/162359"}, {"g": "ラーメン", "n": "豚そば月や", "a": "中洲", "d": "", "r": "4.4", "h": "月〜木19:00〜翌2:30／金・土18:00〜翌3:00", "p": "1,000〜1,999円", "m": "透明スープのクリア豚骨", "q": "豚そば月や 中洲", "c": false, "links": [["公式サイト", "https://tsuki-ya.net/"], ["Instagram", "https://www.instagram.com/butasobatsukiya"]], "img": "assets/01f433d17908.jpg", "src": "http://gourmet.tsuku2.jp/shop/0000182506", "img2": "assets/f397ce7c8b09.jpg", "src2": "https://job.inshokuten.com/kyushu/work/detail/79287/parttime/cooking-staff"}, {"g": "ラーメン", "n": "博多ラーメン はかたや 堅粕店", "a": "福岡市内その他", "d": "福岡市博多区堅粕", "r": "4", "h": "24時間営業", "p": "290円〜", "m": "一杯290円の博多ラーメン", "q": "博多ラーメン はかたや 堅粕店 福岡市博多区堅粕", "c": false, "links": [], "img": "assets/bde4c7a85767.jpg", "src": "https://ameblo.jp/eihoka/entry-12952285360.html", "img2": "assets/4a7ba9828afb.jpg", "src2": "https://winter.elvis.com/meledak039/2079340/"}, {"g": "ラーメン", "n": "ブルース軒", "a": "福岡市内その他", "d": "福岡市早良区西新", "r": "4.3", "h": "11:00〜15:00／18:00〜21:30", "p": "不明", "m": "西新のラーメン店", "q": "ブルース軒 福岡市早良区西新", "c": false, "links": [], "img": "assets/206fa19f80aa.jpg", "src": "https://ameblo.jp/norikiyok/entry-12952342831.html", "img2": "assets/1a2bab5e639c.jpg", "src2": "https://note.com/duhduhduhdadada/n/ne3e539d83098"}, {"g": "ラーメン", "n": "塩そば おしのちいたま", "a": "糸島", "d": "糸島市前原西", "r": "4.3", "h": "11:00〜17:00", "p": "1,000〜1,999円", "m": "またいちの塩の塩そば1,300円", "q": "塩そば おしのちいたま 糸島市前原西", "c": false, "links": [], "img": "assets/a91c3b71f614.jpg", "src": "https://www.fukuoka-now.com/ja/oshi-no-chiitama/", "img2": "assets/f3aa10a9ee15.jpg", "src2": "https://ameblo.jp/makikomakimaki1226/entry-12768907039.html"}, {"g": "ラーメン", "n": "名代ラーメン亭 博多駅地下街店", "a": "博多駅周辺", "d": "", "r": "4.1", "h": "9:00〜20:30", "p": "〜1,000円", "m": "博多駅地下街の老舗、チャーハンセットが人気", "q": "名代ラーメン亭 博多駅地下街店 博多駅周辺", "c": false, "links": [], "img": "assets/e3f94e5be11c.jpg", "src": "http://okamooo.jp/archives/10198272.html", "img2": "assets/233486a4c69d.jpg", "src2": "https://note.com/wagamamabilly/n/nd184601b8006"}, {"g": "ラーメン", "n": "博多一双 博多駅東本店", "a": "博多駅周辺", "d": "", "r": "4.3", "h": "11:00〜24:00", "p": "〜1,000円（ラーメン800円前後）", "m": "行列必至の泡系豚骨", "q": "博多一双 博多駅東本店 博多駅周辺", "c": false, "links": [["公式サイト", "http://www.hakata-issou.com/"], ["Instagram", "https://www.instagram.com/hakata_issou_official/"]], "img": "assets/b3a68686e7ba.jpg", "src": "https://ramendays.jp/restaurant/WSzQangW1nB26Dl1", "img2": "assets/03fdc8b732cf.jpg", "src2": "http://gourmet.tsuku2.jp/shop/0000102936"}, {"g": "ラーメン", "n": "大砲ラーメン 本店", "a": "その他", "d": "久留米市", "r": "4.2", "h": "10:30〜21:00", "p": "〜1,000円", "m": "元日は店休日。久留米ラーメン老舗、呼び戻しスープの昔ラーメン", "q": "大砲ラーメン 本店 久留米市", "c": false, "links": [["公式サイト", "https://www.taiho.net/"]], "img": "assets/c930dddf4037.jpg", "src": "https://ameblo.jp/eihoka/entry-12968127187.html", "img2": "assets/1ffb10c08db6.jpg", "src2": "http://www.mapion.co.jp/phonebook/M01002/40203/Gf770700-001/"}, {"g": "ラーメン", "n": "七福亭ラーメン", "a": "福岡市内その他", "d": "城南区南片江", "r": "4.3", "h": "11:30〜15:30", "p": "不明", "m": "開店前から行列、とろとろチャーシューがおすすめ", "q": "七福亭ラーメン 城南区南片江", "c": false, "links": [], "img": "assets/ce5bf1bd1fa9.jpg", "src": "https://www.pokepara.jp/fukuoka/m401/a401/shop6681/gal/145832/blog/diary_26672660.html", "img2": "assets/98b13e36c505.jpg", "src2": "https://xstalk.com/search/%23Ramen"}, {"g": "ラーメン", "n": "博多だるま 総本店", "a": "天神・大名", "d": "", "r": "4.1", "h": "11:30〜翌1:00", "p": "〜1,000円", "m": "濃厚豚骨の老舗、渡辺通", "q": "博多だるま 総本店 天神・大名", "c": false, "links": [["公式サイト", "https://ra-hide.com/"], ["Instagram", "https://www.instagram.com/hakata_daruma_honten/"]], "img": "assets/320c01b8e199.jpg", "src": "https://www.navitime.co.jp/poi?spot=02301-1600173", "img2": "assets/0225b6f792a7.jpg", "src2": "http://blog.livedoor.jp/jiro19870212/archives/2014-10.html"}, {"g": "ラーメン", "n": "いちむじん 渡辺通店", "a": "天神・大名", "d": "", "r": "4.3", "h": "11:00〜23:30", "p": "不明", "m": "豚骨らぁめんの店", "q": "いちむじん 渡辺通店 天神・大名", "c": false, "links": [["Instagram", "https://www.instagram.com/ichimujin_34/"]], "img": "assets/c76d09b100a4.jpg", "src": "https://ameblo.jp/aki-0226/entry-12964177946.html", "img2": "assets/1778bed1cabb.jpg", "src2": "https://ameblo.jp/aki-0226/entry-12964177946.html"}, {"g": "ラーメン", "n": "ふくちゃんラーメン 英美", "a": "その他", "d": "宗像市", "r": "4.3", "h": "11:00〜22:00", "p": "不明", "m": "豚骨ラーメン、ワンタン麺・焼き飯", "q": "ふくちゃんラーメン 英美 宗像市", "c": false, "links": [], "img": "assets/549b86b75f09.jpg", "src": "https://nishinorakuen.com/fukuchan-ramen-hidemi/", "img2": "assets/1ed0b7d76e4b.jpg", "src2": "https://sauna-ikitai.com/restaurants/2112?display=list&"}, {"g": "ラーメン", "n": "博多一幸舎 博多本店", "a": "博多駅周辺", "d": "福岡市博多区博多駅前", "r": "4.1", "h": "11:00〜23:30", "p": "不明", "m": "博多豚骨ラーメン（日曜は21:00まで）", "q": "博多一幸舎 博多本店 福岡市博多区博多駅前", "c": false, "links": [["公式サイト", "https://www.ikkousha.com/"], ["Instagram", "https://www.instagram.com/ikkousha_hakata/"]], "img": "assets/feceba52525e.jpg", "src": "https://ameblo.jp/panzer-ss/entry-11064089161.html", "img2": "assets/68ad541fba2c.jpg", "src2": "https://www.bigfang.tw/blog/post/45207627"}, {"g": "ラーメン", "n": "こるり", "a": "福岡市内その他", "d": "福岡市中央区薬院", "r": "4.6", "h": "11:00〜15:00／18:00〜23:00", "p": "不明", "m": "薬院のラーメン店", "q": "こるり 福岡市中央区薬院", "c": false, "links": [], "img": "assets/0eb4f50ea511.jpg", "src": "https://www.hotpepper.jp/strJ004721414/", "img2": "assets/9caa18aa8554.jpg", "src2": "https://www.hotpepper.jp/strJ004721414/"}, {"g": "ラーメン", "n": "桝元", "a": "天神・大名", "d": "福岡市中央区大名", "r": "4.2", "h": "11:30〜15:00／17:30〜24:00", "p": "〜1,000円", "m": "宮崎発祥の元祖辛麺（大名店の情報、他にも複数店舗あり）", "q": "桝元 福岡市中央区大名", "c": false, "links": [["公式サイト", "https://www.karamenya-masumoto.com/"]], "img": "assets/b6b8908b7abd.jpg", "src": "https://rubese.net/gurucomi/?id=7264847", "img2": "assets/8101d5e282f3.jpg", "src2": "https://rubese.net/gurucomi/?id=7264847"}, {"g": "ラーメン", "n": "いちむじん 榎田店", "a": "福岡市内その他", "d": "福岡市博多区榎田", "r": "4.2", "h": "11:00〜23:30", "p": "不明", "m": "豚骨ラーメン", "q": "いちむじん 榎田店 福岡市博多区榎田", "c": false, "links": [["Instagram", "https://www.instagram.com/ramen_ichimujin/"]], "img": "assets/905d361e84f7.jpg", "src": "https://king.mineo.jp/reports/312748", "img2": "assets/10e1eb64c292.jpg", "src2": "https://arne.media/gourmet/597525/"}, {"g": "もつ鍋", "n": "博多塩もつ鍋 仙頭 住吉店", "a": "博多駅周辺", "d": "住吉", "r": "4.6", "h": "17:00〜翌1:00", "p": "3,000〜5,000円", "m": "塩もつ鍋・炙り塩レモンもつ鍋", "q": "博多塩もつ鍋 仙頭 住吉店 住吉", "c": false, "links": [["公式サイト", "https://www.sendodaimyo.com/"]], "img": "assets/7c5b8f59bd0d.jpg", "src": "https://www.hotpepper.jp/strJ003958877/", "img2": "assets/13b7b6fbfc99.jpg", "src2": "https://www.hotpepper.jp/strJ003958877/"}, {"g": "もつ鍋", "n": "博多塩もつ鍋 仙頭 大名店", "a": "天神・大名", "d": "", "r": "4.5", "h": "17:00〜翌1:00", "p": "4,000〜4,999円", "m": "塩麹レモンの塩もつ鍋", "q": "博多塩もつ鍋 仙頭 大名店 天神・大名", "c": false, "links": [["公式サイト", "https://www.sendodaimyo.com/"]], "img": "assets/c8cac3ca43c0.jpg", "src": "https://www.fukuoka-navi.jp/156575", "img2": "assets/77e02771c68e.jpg", "src2": "https://nasse.com/fukuoka/fukuoka-gourmet/shop/15135/"}, {"g": "もつ鍋", "n": "博多もつ鍋 響 大名店", "a": "天神・大名", "d": "", "r": "4.5", "h": "不明", "p": "不明", "m": "閉店情報あり・要確認。元祖博多レモンもつ鍋", "q": "博多もつ鍋 響 大名店 天神・大名", "c": true, "links": [], "img": "assets/c75032e79243.jpg", "src": "https://miel.tnc.co.jp/news/43760/", "img2": "assets/ea86ca1ae9f9.jpg", "src2": "https://mens30slife.com/fukuoka/?utm_source=rss&utm_medium=rss&utm_campaign=fukuoka"}, {"g": "屋台・居酒屋", "n": "魚と鳥の家 ととんち", "a": "北九州", "d": "北九州市小倉北区魚町", "r": "4.4", "h": "18:00〜22:30（金・土〜23:00）", "p": "不明", "m": "刺身盛り合わせ・地鶏炭火焼き", "q": "魚と鳥の家 ととんち 北九州市小倉北区魚町", "c": false, "links": [], "img": "assets/dd600d2c1d7b.jpg", "src": "https://nasse.com/kitakyushu/kitakyushu-gourmet/shop/9616/", "img2": "assets/5a59783777e8.jpg", "src2": "https://nasse.com/kitakyushu/kitakyushu-gourmet/shop/9616/"}, {"g": "屋台・居酒屋", "n": "もも焼き 百百ちゃん", "a": "福岡市内その他", "d": "福岡市博多区住吉", "r": "4.5", "h": "18:30〜22:00", "p": "1,000〜2,000円", "m": "地鶏のもも・むね・せせり焼き", "q": "もも焼き 百百ちゃん 福岡市博多区住吉", "c": false, "links": [], "img": "assets/a6eee60ce8de.jpg", "src": "https://web-soigner.jp/shops/2617.html", "img2": "assets/60a8d30d9143.jpg", "src2": "https://web-soigner.jp/shops/2617.html"}, {"g": "屋台・居酒屋", "n": "中洲屋台 橫丁", "a": "中洲", "d": "", "r": "4.2", "h": "18:30〜翌1:00頃", "p": "2,500〜3,500円", "m": "那珂川沿いの屋台街", "q": "中洲屋台 橫丁 中洲", "c": false, "links": [], "img": "assets/60f315e0c55c.jpg", "src": "https://1817box.tw/nakasu-yatai/", "img2": "assets/8035d28db4ea.jpg", "src2": "https://outguide.jp"}, {"g": "屋台・居酒屋", "n": "中洲屋台 伸龍", "a": "中洲", "d": "", "r": "4", "h": "18:00〜翌1:30", "p": "不明", "m": "ラーメン・焼き鳥・おでん、中洲で30年以上", "q": "中洲屋台 伸龍 中洲", "c": false, "links": [], "img": "assets/5b6f37cc3a6b.jpg", "src": "https://starseedgirl.com/shinryu/", "img2": "assets/2c76da7aedb8.jpg", "src2": "https://retty.me/area/PRE40/ARE127/SUB12701/100001460597/"}, {"g": "屋台・居酒屋", "n": "焼鳥 烏丸", "a": "北九州", "d": "北九州市小倉北区", "r": "4.4", "h": "17:00〜22:30", "p": "3,000〜5,000円", "m": "焼き鳥と水炊き", "q": "焼鳥 烏丸 北九州市小倉北区", "c": false, "links": [], "img": "assets/73bfd2350590.jpg", "src": "https://tabelog.com/fukuoka/A4004/A400401/40027315/", "img2": "assets/5207e0102d70.jpg", "src2": "https://db.bitstar.tokyo/instagram/255578?content=posts&page=2"}, {"g": "屋台・居酒屋", "n": "屋台 しんきろう", "a": "天神・大名", "d": "福岡市中央区天神", "r": "4.4", "h": "18:00〜翌3:00", "p": "予算目安1,500円", "m": "蜃気楼、ラーメン・焼き鳥・おでんの屋台", "q": "屋台 しんきろう 福岡市中央区天神", "c": false, "links": [], "img": "assets/f2eeb8fb8253.jpg", "src": "https://www.yatai-love-fukuoka.com/%E3%81%97%E3%82%93%E3%81%8D%E3%82%8D%E3%81%86/", "img2": "assets/fe26e1abcb2c.jpg", "src2": "https://japan.footinder.app/653e1876e5b7da5ffd89c646/"}, {"g": "イタリアン・洋食", "n": "GOOD TIME SMOKES", "a": "天神・大名", "d": "福岡市中央区渡辺通", "r": "4.5", "h": "12:00〜14:30、18:00〜21:00", "p": "1,600円前後", "m": "燻製バーガー・プルドポーク", "q": "GOOD TIME SMOKES 福岡市中央区渡辺通", "c": false, "links": [], "img": "assets/e94936aa335d.jpg", "src": "https://www.fukuoka-navi.jp/401533", "img2": "assets/e830c54a90c1.jpg", "src2": "https://devi-log.net/goodtimesmokes/"}, {"g": "イタリアン・洋食", "n": "ニュルブルクリンク（ドムトレツトバーガー）", "a": "その他", "d": "遠賀郡岡垣町", "r": "4.4", "h": "10:00〜18:00", "p": "不明", "m": "ハンバーガー店", "q": "ニュルブルクリンク（ドムトレツトバーガー） 遠賀郡岡垣町", "c": false, "links": [], "img": "assets/06f7df68e85b.jpg", "src": "https://cartune.co.jp/notes/pU5AVzWDZ1", "img2": "assets/61fd75713c3a.jpg"}, {"g": "イタリアン・洋食", "n": "ビストロ バンケット", "a": "北九州", "d": "北九州市小倉", "r": "4.5", "h": "11:30〜15:00、18:00〜23:00", "p": "不明", "m": "大衆ビストロ", "q": "ビストロ バンケット 北九州市小倉", "c": false, "links": [], "img": "assets/482b79c463c5.jpg", "src": "https://mitikusani.exblog.jp/21502454/", "img2": "assets/b8489e051bae.jpg", "src2": "http://gourmet.tsuku2.jp/shop/0000070726"}, {"g": "イタリアン・洋食", "n": "Pizzeria 櫟の丘", "a": "由布・湯布院", "d": "", "r": "4.3", "h": "11:00〜14:30、17:30〜21:00", "p": "2,000〜3,000円", "m": "石窯ピザ、由布岳を望むテラス", "q": "Pizzeria 櫟の丘 由布・湯布院", "c": false, "links": [], "img": "assets/55e2f5edc8a4.jpg", "src": "https://kunuginooka.com/", "img2": "assets/947526c88d0f.jpg", "src2": "https://japan.footinder.app/653d9004a5093529c491ecf8/"}, {"g": "イタリアン・洋食", "n": "イタリアン屋台バル 河野", "a": "天神・大名", "d": "", "r": "4.5", "h": "18:30〜24:00", "p": "2,000円前後", "m": "天神の屋台で本格イタリアン", "q": "イタリアン屋台バル 河野 天神・大名", "c": false, "links": [], "img": "assets/367ea8ce97fa.jpg", "src": "https://tabelog.com/fukuoka/A4001/A400103/40070457/", "img2": "assets/c9e78fb9bacd.jpg", "src2": "http://www.city.fukuoka.lg.jp/keizai/yatai/shisei/bal_kono.html"}, {"g": "イタリアン・洋食", "n": "らるきい", "a": "福岡市内その他", "d": "福岡市中央区荒戸", "r": "4.1", "h": "11:00〜15:00／18:00〜21:30", "p": "1,000〜1,999円", "m": "名物パスタ「ぺぺたま」", "q": "らるきい 福岡市中央区荒戸", "c": false, "links": [["Instagram", "https://www.instagram.com/ralukii0801/"]], "img": "assets/ba93b9cef609.jpg", "src": "https://www.hennnahotel.com/hakata/news/3048/", "img2": "assets/db02f25607d4.jpg", "src2": "http://www.hotpepper.jp/mesitsu/entry/erika-andou/16-00032"}, {"g": "イタリアン・洋食", "n": "地下のニューコマツ", "a": "博多駅周辺", "d": "", "r": "4.3", "h": "18:00〜23:00", "p": "3,000〜3,999円", "m": "イタリアンバル・クラフトビール", "q": "地下のニューコマツ 博多駅周辺", "c": false, "links": [], "img": "assets/bef97c74d5df.jpg", "src": "https://mainichibeer.jp/chikanonewcomatsu-hakata/", "img2": "assets/c6f22f9b1a1b.jpg", "src2": "https://mainichibeer.jp/chikanonewcomatsu-hakata/"}, {"g": "イタリアン・洋食", "n": "ミスタージョージ 東合川店", "a": "その他", "d": "久留米市東合川", "r": "4.2", "h": "11:00〜15:00／17:00〜21:00", "p": "不明", "m": "久留米発祥の鉄板ハンバーグ専門店", "q": "ミスタージョージ 東合川店 久留米市東合川", "c": false, "links": [["公式サイト", "https://mr-george.jp/"], ["Instagram", "https://www.instagram.com/mr_george1981/"]], "img": "assets/8cb85a7b6b2a.jpg", "src": "https://sauna-ikitai.com/restaurants/160291", "img2": "assets/77d712a36611.jpg", "src2": "https://sauna-ikitai.com/saunners/97697/posts?page=11"}, {"g": "イタリアン・洋食", "n": "ミスタージョージ 空港店", "a": "福岡市内その他", "d": "福岡市博多区東平尾・福岡空港近く", "r": "4.2", "h": "11:00〜15:30／17:00〜21:00", "p": "1,000〜1,999円", "m": "鉄板ハンバーグ・提供の速さで話題", "q": "ミスタージョージ 空港店 福岡市博多区東平尾", "c": false, "links": [["公式サイト", "https://mr-george.jp/"], ["Instagram", "https://www.instagram.com/mr_george1981/"]], "img": "assets/5cc4cf15e11c.jpg", "src": "http://gourmet.tsuku2.jp/shop/0000186374", "img2": "assets/613caafd616a.jpg", "src2": "https://lavietaste.ai/en/fukuoka-hamburg-steak"}, {"g": "イタリアン・洋食", "n": "ラザニア CORE", "a": "福岡市内その他", "d": "福岡市中央区鳥飼", "r": "4.4", "h": "平日16:00〜22:00／土・日11:00〜21:30", "p": "不明", "m": "ラザニア専門店", "q": "ラザニア CORE 福岡市中央区鳥飼", "c": false, "links": [], "img": "assets/1e2c0204d8fe.jpg", "src": "https://arne.media/gourmet/140447/", "img2": "assets/1daf0a3a1197.jpg", "src2": "https://hakata.livedoor.biz/archives/2189221.html"}, {"g": "イタリアン・洋食", "n": "大衆イタリアン うめぼし 天神大名", "a": "天神・大名", "d": "", "r": "4", "h": "17:00〜翌1:00", "p": "不明", "m": "お通しパン食べ放題", "q": "大衆イタリアン うめぼし 天神大名 天神・大名", "c": false, "links": [], "img": "assets/f298fa0c6cc2.jpg", "src": "https://arne.media/gourmet/584707/", "img2": "assets/096a962c18f5.jpg", "src2": "https://arne.media/gourmet/584707/"}, {"g": "イタリアン・洋食", "n": "大衆欧風酒場 ニューコマツ", "a": "博多駅周辺", "d": "", "r": "4.2", "h": "11:00〜24:00", "p": "1,000〜2,999円", "m": "博多デイトスほろよい通り・ピザとアヒージョ", "q": "大衆欧風酒場 ニューコマツ 博多駅周辺", "c": false, "links": [], "img": "assets/636487612338.jpg", "src": "https://letsleisure.info/archives/11684", "img2": "assets/93055d523ebc.jpg", "src2": "https://comatsu-hakata.owst.jp/menu"}, {"g": "イタリアン・洋食", "n": "マルゲッタ", "a": "福岡市内その他", "d": "福岡市中央区唐人町", "r": "4.4", "h": "11:00〜16:00／17:00〜21:00", "p": "クリームマルゲッタ1,880円", "m": "めんたいこ生パスタ専門店、明太子1本のせ", "q": "マルゲッタ 福岡市中央区唐人町", "c": false, "links": [], "img": "assets/7b4c23f7c745.jpg", "src": "https://mapstr.com/place/qDi49tFUCt", "img2": "assets/6fd159090826.jpg", "src2": "https://fukuoka-leapup.jp/gourmet/202111.375"}, {"g": "カフェ・スイーツ・パン", "n": "シロヤベーカリー 小倉店", "a": "北九州", "d": "北九州市小倉", "r": "4.1", "h": "8:00〜20:00", "p": "〜1,000円", "m": "名物サニーパン・オムレット、小倉駅前", "q": "シロヤベーカリー 小倉店 北九州市小倉", "c": false, "links": [["公式サイト", "https://shiroya-pan.com/"]], "img": "assets/656051e77b78.jpg", "src": "http://gourmet.tsuku2.jp/shop/0000161054", "img2": "assets/a612ba62cf4d.jpg", "src2": "https://th.openrice.com/zh/fukuoka-kyushu/r-%E3%82%B7%E3%83%AD%E3%83%A4%E3%83%99%E3%83%BC%E3%82%AB%E3%83%AA%E3%83%BC-%E5%B0%8F%E5%80%89%E5%BA%97-%E5%B0%8F%E5%80%89-%E6%97%A5%E6%9C%AC%E6%96%99%E7%90%86-%E9%BA%B5%E5%8C%85-r870332/menus"}, {"g": "カフェ・スイーツ・パン", "n": "岡本屋売店", "a": "別府", "d": "", "r": "4", "h": "8:30〜18:30", "p": "〜1,000円", "m": "元祖地獄蒸しプリン、明礬温泉", "q": "岡本屋売店 別府", "c": false, "links": [], "img": "assets/4bc7c5b8c4fa.jpg", "src": "https://menma825.com/okamotoyabaiten/", "img2": "assets/5a9b599ecf0b.jpg", "src2": "https://shibatan-blog.com/okamotoya_beppu/"}, {"g": "カフェ・スイーツ・パン", "n": "cafe TAKEYA", "a": "別府", "d": "", "r": "評価なし", "h": "不明", "p": "不明", "m": "閉業情報あり・要確認（竹瓦温泉向かい）", "q": "cafe TAKEYA 別府", "c": true, "links": [], "img": "assets/53b99cd100c8.jpg", "src": "https://beppu-tourism.com/j-media/curry-jumbo-lee-1/", "img2": "assets/5c95b801f348.jpg", "src2": "https://bebeppu.com/takeya/"}, {"g": "カフェ・スイーツ・パン", "n": "ケンジーズドーナツ・ファクトリー", "a": "福岡市内その他", "d": "福岡市南区向野", "r": "4.5", "h": "9:00〜（曜日で変動）", "p": "不明", "m": "手作りドーナツ、卵不使用", "q": "ケンジーズドーナツ・ファクトリー 福岡市南区向野", "c": false, "links": [], "img": "assets/b94a394c1b83.jpg", "src": "https://ameblo.jp/pirokichi9/entry-11259315733.html", "img2": "assets/9b168845cb33.jpg", "src2": "https://canezees-doughnut.com/shops"}, {"g": "カフェ・スイーツ・パン", "n": "パタゴニアの南", "a": "福岡市内その他", "d": "福岡市南区長丘", "r": "4.4", "h": "10:00〜18:00（日7:30〜、金〜23:00）", "p": "不明", "m": "自家焙煎コーヒーのカフェ", "q": "パタゴニアの南 福岡市南区長丘", "c": false, "links": [], "img": "assets/684452ed07ee.jpg", "src": "http://gourmet.tsuku2.jp/shop/0000208031", "img2": "assets/5d9fb2e27d50.jpg", "src2": "https://www.nishitetsu.jp/nishitetsu_news/entry_type/post-5221/"}, {"g": "カフェ・スイーツ・パン", "n": "OLD SOUL", "a": "その他", "d": "熊本市東区", "r": "4.8", "h": "9:00〜16:00等（曜日で変動）", "p": "不明", "m": "レコードが流れるカフェ・ダイニング", "q": "OLD SOUL 熊本市東区", "c": false, "links": [], "img": "assets/8fb375df30ee.jpg", "src": "https://higojournal.com/archives/oldsoul.html", "img2": "assets/ef1a3330c265.jpg", "src2": "https://sarukuma.info/gourmet/post-94778/"}, {"g": "カフェ・スイーツ・パン", "n": "パティスリー SUNMARIA", "a": "福岡市内その他", "d": "福岡市西区今津", "r": "4.4", "h": "11:00〜17:00前後（曜日で変動）", "p": "不明", "m": "糸島の海を望むパティスリーカフェ", "q": "パティスリー SUNMARIA 福岡市西区今津", "c": false, "links": [], "img": "assets/2e62dc5b3e72.jpg", "src": "https://note.com/ryoki_fukuoka/n/n8d05f03230c2", "img2": "assets/de39fd735dcb.jpg", "src2": "https://kikku0808.com/patisserie-sunmaria-imazu-honten/"}, {"g": "カフェ・スイーツ・パン", "n": "パンとエスプレッソと博多っと", "a": "博多駅周辺", "d": "", "r": "4.2", "h": "8:00〜20:00", "p": "1,000〜1,999円", "m": "食パン「ムー」・めんたい系パン", "q": "パンとエスプレッソと博多っと 博多駅周辺", "c": false, "links": [["公式サイト", "https://bread-espresso.jp/"]], "img": "assets/7db2534bcbfa.jpg", "src": "https://retty.me/area/PRE40/ARE126/SUB12601/100001507209/", "img2": "assets/15865d35101f.jpg", "src2": "https://cafesnap.me/store/13215/ranking"}, {"g": "カフェ・スイーツ・パン", "n": "パンシリオ", "a": "福岡市内その他", "d": "福岡市中央区黒門", "r": "4.3", "h": "13:00〜18:00", "p": "2,000〜2,999円", "m": "季節フルーツのパフェ専門店", "q": "パンシリオ 福岡市中央区黒門", "c": false, "links": [], "img": "assets/c5ad727003a8.jpg", "src": "https://fanfun.jp/21080/", "img2": "assets/b0b8b1ca1329.jpg", "src2": "https://arne.media/gourmet/395076/"}, {"g": "カフェ・スイーツ・パン", "n": "ダディのチーズケーキ", "a": "福岡市内その他", "d": "福岡市早良区高取", "r": "4.6", "h": "10:30〜18:00", "p": "〜2,000円", "m": "ふわふわスフレ／ズコットチーズケーキ", "q": "ダディのチーズケーキ 福岡市早良区高取", "c": false, "links": [], "img": "assets/35ffba169356.jpg", "src": "https://arne.media/gourmet/146976/", "img2": "assets/23e9b3eb8135.jpg", "src2": "https://www.lavietaste.com/en/restaurant/219187"}, {"g": "カフェ・スイーツ・パン", "n": "菓匠きくたろう", "a": "北九州", "d": "北九州市小倉南区", "r": "4.3", "h": "10:00〜19:00", "p": "不明", "m": "本店・飲むわらび餅の和菓子カフェ", "q": "菓匠きくたろう 北九州市小倉南区", "c": false, "links": [], "img": "assets/bc1115fe2123.jpg", "src": "https://sweets-village.com/pages/kikutaro", "img2": "assets/ded050c3036a.jpg", "src2": "https://www.kikutaro.net/"}, {"g": "カフェ・スイーツ・パン", "n": "OYATUYA.U", "a": "福岡市内その他", "d": "中央区桜坂", "r": "4.5", "h": "金・土10:00〜売り切れ次第終了", "p": "不明", "m": "焼き菓子・ガトーショコラ人気店、薬院・博多にも店舗あり", "q": "OYATUYA.U 中央区桜坂", "c": false, "links": [], "img": "assets/b50ffeb7052d.jpg", "src": "https://fanfun.jp/36861/", "img2": "assets/7e4d0d17ffdb.jpg", "src2": "https://co-trip.jp/article/47367"}, {"g": "カフェ・スイーツ・パン", "n": "をかし ひつじや", "a": "福岡市内その他", "d": "南区大橋", "r": "4.4", "h": "10:00〜18:00", "p": "不明", "m": "和菓子・駄菓子の店", "q": "をかし ひつじや 南区大橋", "c": false, "links": [], "img": "assets/70cf4403bd91.jpg", "src": "https://miel.tnc.co.jp/news/42265/", "img2": "assets/00fe19d8ba47.jpg", "src2": "https://arne.media/gourmet/580363/"}, {"g": "カフェ・スイーツ・パン", "n": "Rec Coffee 薬院駅前店", "a": "福岡市内その他", "d": "中央区白金・薬院", "r": "4.4", "h": "月〜木8:00〜24:00、金8:00〜翌1:00、土10:00〜翌1:00、日祝10:00〜24:00", "p": "〜1,000円", "m": "深夜まで開くスペシャルティコーヒー店", "q": "Rec Coffee 薬院駅前店 中央区白金", "c": false, "links": [["公式サイト", "https://rec-coffee.com/"], ["Instagram", "https://www.instagram.com/rec_coffee/"]], "img": "assets/b33884f178ea.jpg", "src": "https://www.tabirai.net/sightseeing/column/0009736.aspx", "img2": "assets/ba5c3797cca4.jpg", "src2": "https://rec-coffee.com/pages/coffee-shop-yakuin"}, {"g": "カフェ・スイーツ・パン", "n": "シフォンケーキ マリィ 博多店", "a": "博多駅周辺", "d": "", "r": "4.4", "h": "不明", "p": "〜1,000円", "m": "シフォンケーキ専門店、タピオカ塩麹が人気", "q": "シフォンケーキ マリィ 博多店 博多駅周辺", "c": false, "links": [], "img": "assets/23e5d10cf811.jpg", "src": "https://ameblo.jp/cuttlefish323/entry-12829859521.html", "img2": "assets/c5894256a241.jpg", "src2": "https://chiffoncake-marie.com/about"}, {"g": "カフェ・スイーツ・パン", "n": "ぱん屋のぺったん", "a": "中洲", "d": "", "r": "4.5", "h": "平日7:00〜17:00（売り切れ次第終了）", "p": "不明", "m": "櫛田神社参道沿いのパン屋", "q": "ぱん屋のぺったん 中洲", "c": false, "links": [], "img": "assets/dfbc8f253c52.jpg", "src": "https://ameblo.jp/gokuchu/entry-12063432235.html", "img2": "assets/64af68738527.jpg", "src2": "https://apese.net:443/gurucomi/?id=2698557"}, {"g": "カフェ・スイーツ・パン", "n": "オノマトペ（ONO MATOPE）", "a": "福岡市内その他", "d": "南区高宮", "r": "4.3", "h": "11:00〜18:00", "p": "不明", "m": "焼きパイとお菓子の専門店", "q": "オノマトペ（ONO MATOPE） 南区高宮", "c": false, "links": [], "img": "assets/7284c71805d4.jpg", "src": "https://fukuokaminami.goguynet.jp/2024/03/22/onomatope_1/", "img2": "assets/7bfc5e3968c4.jpg", "src2": "https://sakai-news.jp/category/newface/page/46?lang=ar"}, {"g": "カフェ・スイーツ・パン", "n": "日本一たい焼 福岡天神店", "a": "天神・大名", "d": "福岡市中央区天神", "r": "4.4", "h": "不明", "p": "不明", "m": "たい焼き専門店（天然モノ）", "q": "日本一たい焼 福岡天神店 福岡市中央区天神", "c": false, "links": []}, {"g": "カフェ・スイーツ・パン", "n": "COTECOYa", "a": "福岡市内その他", "d": "福岡市東区香住ヶ丘", "r": "4.8", "h": "10:00〜19:00", "p": "不明", "m": "極生プリン専門店", "q": "COTECOYa 福岡市東区香住ヶ丘", "c": false, "links": [], "img": "assets/90a435ec8851.jpg", "src": "https://www.fukuoka-navi.jp/233384", "img2": "assets/3c778e4b5506.jpg", "src2": "https://rubese.net/gurucomi/?id=5117889"}, {"g": "カフェ・スイーツ・パン", "n": "PAYAN", "a": "その他", "d": "宗像市", "r": "4.4", "h": "11:00〜17:00", "p": "不明", "m": "PAYAN PAYAN、アンティーク風カフェ、ピザとパフェ", "q": "PAYAN 宗像市", "c": false, "links": [], "img": "assets/95dad582c942.jpg", "src": "https://arne.media/gourmet/98501/", "img2": "assets/366e0ee100be.jpg", "src2": "https://arne.media/gourmet/376470/"}, {"g": "カフェ・スイーツ・パン", "n": "KOGAWAYA", "a": "福岡市内その他", "d": "福岡市城南区長尾", "r": "4.4", "h": "11:00〜18:00", "p": "食パン880円", "m": "高級食パン、蜂蜜バターのキューブパン", "q": "KOGAWAYA 福岡市城南区長尾", "c": false, "links": [], "img": "assets/5f3461e9f7bd.jpg", "src": "https://arne.media/gourmet/576967/", "img2": "assets/bec66fcf502a.jpg", "src2": "https://arne.media/gourmet/576967/"}, {"g": "カフェ・スイーツ・パン", "n": "Kotoriisabou", "a": "太宰府", "d": "太宰府市宰府", "r": "4.5", "h": "11:00〜17:00", "p": "生プリンアイス580円〜", "m": "築100年超の古民家カフェ、凍らせたカスタードプリン", "q": "Kotoriisabou 太宰府市宰府", "c": false, "links": [], "img": "assets/f97fa4012b33.jpg", "src": "https://ontrip.jal.co.jp/kyushu/17730153?fr=wg&ct=hot", "img2": "assets/13c290062082.jpg", "src2": "https://arne.media/en/gourmet/353166/"}, {"g": "和食・郷土料理", "n": "天ぷらのひろ", "a": "北九州", "d": "北九州市門司", "r": "4.5", "h": "10:00〜19:00", "p": "不明", "m": "天ぷら惣菜のテイクアウト、ゲソ天・砂ずりなど", "q": "天ぷらのひろ 北九州市門司", "c": false, "links": [], "img": "assets/ae222332b41f.jpg", "src": "https://www.lavietaste.com/zh/restaurant/180237", "img2": "assets/e938c781682f.jpg", "src2": "https://www.japanheritage-kannmon.jp/bunkazai/index.cfm?id=13"}, {"g": "和食・郷土料理", "n": "民芸茶屋 味蔵", "a": "別府", "d": "", "r": "3.5", "h": "10:30〜14:30、17:00〜21:30", "p": "1,000円前後", "m": "とり天・炭火焼きなどの郷土料理", "q": "民芸茶屋 味蔵 別府", "c": false, "links": [], "img": "assets/574fe3a7028e.jpg", "src": "https://beppu-tourism.com/gourmet/mingeichayaajikura/", "img2": "assets/3383fc518d37.jpg", "src2": "https://ajikura.info/"}, {"g": "和食・郷土料理", "n": "別府甘味茶屋", "a": "別府", "d": "", "r": "4.3", "h": "10:00〜21:00", "p": "770〜1,400円", "m": "だんご汁・やせうま・とり天", "q": "別府甘味茶屋 別府", "c": false, "links": [], "img": "assets/6af91156248c.jpg", "src": "https://japan.footinder.app/654eb5536672efff6f83d0bb/", "img2": "assets/0edbe5506ce9.jpg", "src2": "https://plugout.hatenablog.com/entry/2024/02/10/000000"}, {"g": "和食・郷土料理", "n": "だいのじ 博多本店", "a": "福岡市内その他", "d": "福岡市中央区警固", "r": "4.6", "h": "11:30〜14:00／18:00〜24:00", "p": "不明", "m": "白髪ねぎの豚しゃぶ鍋・串カツ", "q": "だいのじ 博多本店 福岡市中央区警固", "c": false, "links": [], "img": "assets/1f90be586dd3.jpg", "src": "https://www.ekiten.jp/g0104/st8640/p2/?f%5B0%5D=13", "img2": "assets/163a5e60d014.jpg", "src2": "https://www.lavietaste.com/en/restaurant/206351"}, {"g": "和食・郷土料理", "n": "鮮魚専門店 とと市場", "a": "その他", "d": "遠賀郡芦屋町", "r": "4.3", "h": "9:00〜18:00", "p": "不明", "m": "鮮魚直売所、海鮮丼やBBQも楽しめる", "q": "鮮魚専門店 とと市場 遠賀郡芦屋町", "c": false, "links": [], "img": "assets/d39c24b35305.jpg", "src": "https://yazakomo.web.app/nugoga-芦屋-とと市場-海鮮丼.html", "img2": "assets/4966ebf5b602.jpg", "src2": "https://www.baitoru.com/kw/a1/%E3%83%81%E3%82%A7%E3%83%83%E3%82%AB%E3%83%BC%E3%82%B5%E3%83%9D%E3%83%BC%E3%83%88%E3%80%80%E5%93%81%E5%87%BA%E3%81%97%E3%80%80%E3%83%91%E3%83%BC%E3%83%88/"}, {"g": "和食・郷土料理", "n": "おにぎり おにべぇ", "a": "中洲", "d": "", "r": "4.5", "h": "20:00〜翌4:00", "p": "不明", "m": "中洲の深夜おにぎり店、変わり種豊富", "q": "おにぎり おにべぇ 中洲", "c": false, "links": [], "img": "assets/9f5f815a82c3.jpg", "src": "https://apese.net/?pref=%E7%A6%8F%E5%B2%A1%E7%9C%8C&cat=%E5%92%8C%E9%A3%9F%E5%BA%97&city=%E7%A6%8F%E5%B2%A1%E5%B8%82&detailarea=%E5%8D%9A%E5%A4%9A%E5%8C%BA%E4%B8%AD%E6%B4%B2", "img2": "assets/356e770ae70b.jpg", "src2": "https://world.vivinavi.com/cj/desc/_wid_097812d44f509d05d0045e47f68170e21676032606"}, {"g": "和食・郷土料理", "n": "食堂 ひと煮たち", "a": "天神・大名", "d": "", "r": "4.5", "h": "8:00〜14:00", "p": "1,600〜2,200円", "m": "煮魚定食の朝食・昼食専門店、完全予約制", "q": "食堂 ひと煮たち 天神・大名", "c": false, "links": [], "img": "assets/5ead86043b49.jpg", "src": "https://number.bunshun.jp/ud/pressrelease/6aabb3f9126217ed8e000009", "img2": "assets/2bfed9ab46f0.jpg", "src2": "https://prtimes.jp/main/html/rd/p/000000009.000166300.html"}, {"g": "和食・郷土料理", "n": "セーヌ", "a": "天神・大名", "d": "福岡市中央区大名", "r": "4.3", "h": "不明", "p": "不明", "m": "大名の和食店（SCENE）", "q": "セーヌ 福岡市中央区大名", "c": false, "links": [], "img": "assets/f3a36be0733a.jpg", "src": "https://miel.tnc.co.jp/news/47642/", "img2": "assets/2ad8d2079726.jpg", "src2": "https://miel.tnc.co.jp/news/47642/"}, {"g": "和食・郷土料理", "n": "元祖博多めんたい重", "a": "中洲", "d": "福岡市中央区西中洲", "r": "4.2", "h": "7:00〜22:30", "p": "めんたい重1,980円", "m": "明太子丸ごと1本のめんたい重、めんたい煮こみつけ麺", "q": "元祖博多めんたい重 福岡市中央区西中洲", "c": false, "links": [["公式サイト", "https://www.mentaiju.com/"]], "img": "assets/d0920fdb6406.jpg", "src": "https://jpwingjosrdp.blogspot.com/2021/10/284786.html", "img2": "assets/b182c03df233.jpg", "src2": "https://epark.jp/shopinfo/jsp629490/?_gl=1%2Acwvomw%2A_gcl_au%2AMTQyNTY1NzQ0MS4xNzgwMDUwNTUy%2A_ga%2AMTI4ODgzNjY1MC4xNzgwMDUwNTQ5%2A_ga_Z5QGG8Q9B7%2AczE3ODAwNTA1NDgkbzEkZzEkdDE3ODAwNTA1NTQkajU0JGwwJGgw&utm_source=ig&utm_medium=social&utm_content=link_in_bio"}, {"g": "和食・郷土料理", "n": "食堂 おわん", "a": "博多駅周辺", "d": "福岡市博多区冷泉町", "r": "4.2", "h": "7:30〜10:00／11:00〜14:00／17:00〜23:00", "p": "朝食御膳1,500円〜", "m": "土鍋ご飯付き御膳、だし巻き玉子・明太子食べ比べ", "q": "食堂 おわん 福岡市博多区冷泉町", "c": false, "links": [], "img": "assets/ac5533ad2ff9.jpg", "src": "https://fukuokahakata.goguynet.jp/2024/06/08/owan/", "img2": "assets/d185f3a05609.jpg", "src2": "https://mamahuhu.blog/overseas/shokudou-owan/"}, {"g": "中華・アジア", "n": "ぎょうざ いづみ", "a": "博多駅周辺", "d": "", "r": "4.2", "h": "不明", "p": "不明", "m": "", "q": "ぎょうざ いづみ 博多駅周辺", "c": false, "links": [], "img": "assets/630bb37af06d.jpg", "src": "https://www.fukuoka-navi.jp/yokatoko/michiko-591", "img2": "assets/e3864ec51c3c.jpg", "src2": "https://www.fukuoka-navi.jp/yokatoko/michiko-591"}, {"g": "中華・アジア", "n": "鉄輪豚まん本舗", "a": "別府", "d": "", "r": "3.6", "h": "9:00〜16:00", "p": "豚まん190円", "m": "地獄蒸し豚まん、鉄輪温泉", "q": "鉄輪豚まん本舗 別府", "c": false, "links": [], "img": "assets/0b7da5111c4c.jpg", "src": "https://www.mapple.net/article/11559/", "img2": "assets/aa2c86ccf64b.jpg", "src2": "https://kannawaonsen.com/shopping/203/"}, {"g": "中華・アジア", "n": "レストラン東洋軒", "a": "別府", "d": "", "r": "4.2", "h": "11:00〜15:30、17:00〜22:00", "p": "とり天定食1,580円", "m": "メモ「とり天 発祥のお店」／とり天発祥の店", "q": "レストラン東洋軒 別府", "c": false, "links": [["公式サイト", "https://www.toyoken-beppu.co.jp/"]], "img": "assets/56671037feab.jpg", "src": "https://www.oniyama-hotel.co.jp/sight/%e4%b8%ad%e8%8f%af%e6%96%99%e7%90%86%e3%83%ac%e3%82%b9%e3%83%88%e3%83%a9%e3%83%b3%e3%80%80%e6%9d%b1%e6%b4%8b%e8%bb%92/", "img2": "assets/33ed3ce22596.jpg", "src2": "https://www.oita-press.co.jp/1010000000/2026/04/04/JDC2026040201110"}, {"g": "古着・ヴィンテージ", "n": "ビンテージ家具 glow", "a": "その他", "d": "糟屋郡新宮町", "r": "4.2", "h": "不明", "p": "不明", "m": "アンティーク・ヴィンテージ家具", "q": "ビンテージ家具 glow 糟屋郡新宮町", "c": false, "links": [], "img": "assets/6c1ecf3d9b0a.jpg", "src": "https://www.glow-furniture.com/location/", "img2": "assets/9e38eb699462.jpg", "src2": "https://www.glow-furniture.com/"}, {"g": "古着・ヴィンテージ", "n": "スーパーセカンドストリート和白店", "a": "福岡市内その他", "d": "福岡市東区和白", "r": "3.6", "h": "10:00〜20:00", "p": "不明", "m": "メモ「古着‼️CD‼️レコード‼️」／総合リユース約10万点、古着・CD・レコード", "q": "スーパーセカンドストリート和白店 福岡市東区和白", "c": false, "links": [], "img": "assets/62a561fbc7df.jpg", "src": "https://news.shoninsha.co.jp/store/315855", "img2": "assets/7e4377281982.jpg", "src2": "https://fukuoka-leapup.jp/city/202608.86081"}, {"g": "古着・ヴィンテージ", "n": "HIGHTIMES VINTAGE", "a": "天神・大名", "d": "", "r": "4.6", "h": "11:00〜19:00", "p": "不明", "m": "ブランドヴィンテージセレクト", "q": "HIGHTIMES VINTAGE 天神・大名", "c": false, "links": [], "img": "assets/42a9251ae3c4.jpg", "src": "https://docentpro.com/places/hightimes-vintage_NTQzNzEy", "img2": "assets/a13b2690891b.jpg", "src2": "https://docentpro.com/places/hightimes-vintage_NTQzNzEy"}, {"g": "古着・ヴィンテージ", "n": "3peace 古着卸売倉庫 福岡支店", "a": "その他", "d": "糟屋郡久山町", "r": "4", "h": "11:00〜19:00（土日10:00〜19:00）", "p": "不明", "m": "約6万着、卸価格で一般購入可", "q": "3peace 古着卸売倉庫 福岡支店 糟屋郡久山町", "c": false, "links": [], "img": "assets/2e638714bf78.jpg", "src": "https://prtimes.jp/main/html/rd/p/000000009.000100073.html", "img2": "assets/2cfa4419f563.jpg", "src2": "https://3peace.shop/"}, {"g": "古着・ヴィンテージ", "n": "古着屋 MUMU", "a": "天神・大名", "d": "", "r": "4.7", "h": "11:00〜20:00", "p": "不明", "m": "大名の古着屋", "q": "古着屋 MUMU 天神・大名", "c": false, "links": [], "img": "assets/e490d5075ca9.jpg", "src": "https://rubese.net/gurucomi/?id=8070960", "img2": "assets/ff24c40a7548.jpg", "src2": "https://www.vinty.jp/shop/ChIJ-1zbTxTzGGARdcyGSwUy2GI"}, {"g": "古着・ヴィンテージ", "n": "LOCUST 古着屋", "a": "博多駅周辺", "d": "", "r": "4.8", "h": "11:00〜21:00", "p": "不明", "m": "博多マルイ4Fのオフプライスストア", "q": "LOCUST 古着屋 博多駅周辺", "c": false, "links": [], "img": "assets/7ea054862fd7.jpg", "src": "https://locust.style/shop-list", "img2": "assets/785c55366876.jpg"}, {"g": "ショッピング・雑貨", "n": "ミニカーショップHOBBY・TIME", "a": "太宰府", "d": "", "r": "4.9", "h": "11:00〜18:00", "p": "不明", "m": "ミニカー専門店", "q": "ミニカーショップHOBBY・TIME 太宰府", "c": false, "links": [], "img": "assets/eb431bd7047e.jpg", "src": "https://ameblo.jp/fukuoka-mc21/entry-12133733425.html", "img2": "assets/40e34e995e80.jpg"}, {"g": "ショッピング・雑貨", "n": "初屋はかたろう 博多駅マイング店", "a": "博多駅周辺", "d": "", "r": "4", "h": "9:00〜21:00", "p": "不明", "m": "弁当・惣菜・博多土産のセレクト店", "q": "初屋はかたろう 博多駅マイング店 博多駅周辺", "c": false, "links": [], "img": "assets/8385ff90d513.jpg", "src": "https://ameblo.jp/tomoayamexx47/entry-12974012008.html", "img2": "assets/fb5cbe0db2b6.jpg", "src2": "https://fanfun.jp/22730/"}, {"g": "ショッピング・雑貨", "n": "n-BASEMENT", "a": "北九州", "d": "北九州市小倉北区西港町", "r": "4.1", "h": "10:00〜19:00", "p": "不明", "m": "家具・雑貨・植物", "q": "n-BASEMENT 北九州市小倉北区西港町", "c": false, "links": [], "img": "assets/4fc8b33f3a13.jpg", "src": "https://nasse.com/kitakyushu/kitakyushu-life/shop/16680/", "img2": "assets/73a69638fb39.jpg", "src2": "https://minkara.carview.co.jp/userid/297283/blog/48387125/"}, {"g": "ショッピング・雑貨", "n": "ある日。うつわ家", "a": "糸島", "d": "", "r": "4.7", "h": "11:00〜16:00", "p": "不明", "m": "糸島市二丈のうつわ店", "q": "ある日。うつわ家 糸島", "c": false, "links": [], "img": "assets/ee15f437f610.jpg", "src": "https://aruhiutsuwa.theshop.jp/5", "img2": "assets/e4090649bc3a.jpg", "src2": "https://aruhiutsuwa.theshop.jp/5"}, {"g": "ショッピング・雑貨", "n": "チロルチョコ アウトレットショップ", "a": "その他", "d": "田川市", "r": "4.3", "h": "9:00〜17:30（売り切れ次第終了）", "p": "〜1,000円（大袋1袋500円）", "m": "年末年始・お盆は休み。工場直売アウトレット、午前中完売も多い", "q": "チロルチョコ アウトレットショップ 田川市", "c": false, "links": [["公式サイト", "http://www.tirol-choco.com/"]], "img": "assets/aec9c927e31d.jpg", "src": "https://ameblo.jp/eihoka/entry-12961347714.html", "img2": "assets/e30aac1192d8.jpg", "src2": "https://ameblo.jp/ichros-blog/entry-12831160556.html"}, {"g": "ショッピング・雑貨", "n": "みやげもん市場", "a": "博多駅周辺", "d": "", "r": "3.9", "h": "8:00〜21:00", "p": "不明", "m": "博多デイトス1Fの土産物街", "q": "みやげもん市場 博多駅周辺", "c": false, "links": [], "img": "assets/01ed7ad5a8f7.jpg", "src": "https://ameblo.jp/asako197723/entry-12841345750.html", "img2": "assets/8ae8cd02f177.jpg", "src2": "https://www.kamageudon.com/entry/inabaudonn2"}, {"g": "ショッピング・雑貨", "n": "B・B・B POTTERS", "a": "福岡市内その他", "d": "中央区薬院", "r": "4.3", "h": "11:00〜19:00", "p": "不明", "m": "年末年始は12/31〜1/3店休（公式サイト）。生活雑貨・キッチン用品、2Fにカフェ", "q": "B・B・B POTTERS 中央区薬院", "c": false, "links": [["公式サイト", "https://www.bbbpotters.com/"]], "img": "assets/3d5d35bc87cc.jpg", "src": "https://fukuokano.net/service/micard-202503-bbbpotters.html", "img2": "assets/59787f16bce5.jpg", "src2": "https://www.bbbpotters.com/"}, {"g": "ショッピング・雑貨", "n": "ニュースタア福岡", "a": "天神・大名", "d": "", "r": "4.3", "h": "10:00〜20:30", "p": "不明", "m": "天神の雑貨店", "q": "ニュースタア福岡 天神・大名", "c": false, "links": [], "img": "assets/b8bf69ce9f2c.jpg", "src": "https://trilltrill.jp/articles/4870074", "img2": "assets/d348a030eb3e.jpg", "src2": "https://tenjinsite.jp/topics/topics/74421"}, {"g": "ショッピング・雑貨", "n": "スーパーオートバックス", "a": "福岡市内その他", "d": "東区多の津・東福岡店など複数店舗", "r": "4", "h": "10:00〜19:00", "p": "不明", "m": "カー用品大型店", "q": "スーパーオートバックス 東福岡店", "c": false, "links": [], "img": "assets/acb0616e0325.jpg", "src": "https://www.rigidcollar.jp/blog/2020/02/27/%e3%82%b9%e3%83%bc%e3%83%91%e3%83%bc%e3%82%aa%e3%83%bc%e3%83%88%e3%83%90%e3%83%83%e3%82%af%e3%82%b9%e6%9d%b1%e7%a6%8f%e5%b2%a1%e3%80%80%e3%81%94%e6%9d%a5%e5%a0%b4%e3%81%ae%e5%be%a1%e7%a4%bc/", "img2": "assets/e430a6e07f2a.jpg", "src2": "https://iko-yo.net/facilities/182459"}, {"g": "ショッピング・雑貨", "n": "FEELS GOOD 古着屋", "a": "福岡市内その他", "d": "中央区薬院", "r": "4.9", "h": "12:00〜19:00", "p": "不明", "m": "雑貨とカフェの店", "q": "FEELS GOOD 古着屋 中央区薬院", "c": false, "links": [], "img": "assets/c12a9fdb73ae.jpg", "src": "https://arne.media/gourmet/566364/", "img2": "assets/e5ee79183324.jpg", "src2": "https://topics.smt.docomo.ne.jp/article/fukuokaleapup/region/fukuokaleapup-202512.69750"}, {"g": "ショッピング・雑貨", "n": "Diptyque Fukuoka Iwataya", "a": "天神・大名", "d": "福岡市中央区天神・岩田屋本店", "r": "4.5", "h": "10:00〜20:00", "p": "不明", "m": "フレグランスブランドの岩田屋内店舗", "q": "Diptyque Fukuoka Iwataya 福岡市中央区天神", "c": false, "links": [], "img": "assets/0545a0e89cb4.jpg", "src": "https://lm-constructions.eu/?w=98042105349", "img2": "assets/9b037152c00d.jpg", "src2": "https://log-fukuoka.jp/diptyque-fukuoka_opening_soon/"}, {"g": "ショッピング・雑貨", "n": "feel6（フィール シックス）", "a": "天神・大名", "d": "福岡市中央区大名", "r": "4.3", "h": "11:00〜18:50", "p": "2,400円〜", "m": "オリジナルフレグランス作り体験、住所非公開スタイル", "q": "feel6（フィール シックス） 福岡市中央区大名", "c": false, "links": [], "img": "assets/36f93824312e.jpg", "src": "https://chula-agency.com/?shop/items/L254133616/", "img2": "assets/65e2e239b3f2.jpg", "src2": "https://trepo.jp/trip/feel6/"}, {"g": "ショッピング・雑貨", "n": "FLAVOR", "a": "天神・大名", "d": "福岡市中央区大名", "r": "4.4", "h": "10:00〜20:00", "p": "5,500円", "m": "THE FLAVOR DESIGN、香りを調合するファブリックミストが人気", "q": "FLAVOR 福岡市中央区大名", "c": false, "links": [], "img": "assets/d37a2ca3f991.jpg", "src": "https://fanfun.jp/117996/", "img2": "assets/16c83f81e4cc.jpg", "src2": "https://fanfun.jp/117996/"}, {"g": "ショッピング・雑貨", "n": "久原本家 総本店", "a": "その他", "d": "糟屋郡久山町", "r": "4.3", "h": "10:00〜18:00", "p": "不明", "m": "茅乃舎のだし、あごだし・醤油アイス", "q": "久原本家 総本店 糟屋郡久山町", "c": false, "links": [["公式サイト", "https://www.kubara.jp/shoplist/shobouan"]], "img": "assets/b608fef7f80a.jpg", "src": "https://www.crossroadfukuoka.jp/spot/16129", "img2": "assets/097141e3c871.jpg", "src2": "https://tabizine.jp/article/555330/"}, {"g": "ショッピング・雑貨", "n": "Supreme", "a": "天神・大名", "d": "福岡市中央区大名", "r": "4", "h": "11:00〜20:00", "p": "不明", "m": "ストリートブランド直営店", "q": "Supreme 福岡市中央区大名", "c": false, "links": [], "img": "assets/3865ca7a1819.jpg", "src": "https://www.gotrip.hk/kyushu_guide/%E4%B9%9D%E5%B7%9E%E8%87%AA%E7%94%B1%E8%A1%8C-%E7%A6%8F%E5%B2%A1%E5%A4%A9%E7%A5%9E-%E6%8E%83%E8%B2%A8-%E6%BD%AE%E7%89%8C-512856/", "img2": "assets/480f18c446b5.jpg", "src2": "https://kream.co.kr/social/products/908203/details?image_id=227166217&only_video=&p=1945814"}, {"g": "観光・アミューズメント", "n": "九州自動車歴史館 Yufuin Retro Motor Museum", "a": "由布・湯布院", "d": "", "r": "4.2", "h": "平日9:30〜16:30、土日9:30〜17:00", "p": "入場料大人800円", "m": "クラシックカー約70〜80台", "q": "九州自動車歴史館 Yufuin Retro Motor Museum 由布・湯布院", "c": false, "links": [["公式サイト", "https://ret.car.coocan.jp/"]], "img": "assets/4dd543798a31.jpg", "src": "https://minkara.carview.co.jp/smart/userid/463112/blog/", "img2": "assets/f4118da2db7c.jpg", "src2": "https://cartune.me/notes/NPwn3xP2xX"}, {"g": "観光・アミューズメント", "n": "皿倉山展望台", "a": "北九州", "d": "北九州市八幡東区", "r": "4.5", "h": "10:00〜20:00（11〜3月）", "p": "ケーブルカー＋スロープカー往復1,230円", "m": "新日本三大夜景、火曜運休", "q": "皿倉山展望台 北九州市八幡東区", "c": false, "links": [["公式サイト", "https://www.sarakurayama-cablecar.co.jp/"]], "img": "assets/09e3f7da253d.jpg", "src": "https://tiyama.tw/sarakurayama-cablecar/", "img2": "assets/d421c493dde9.jpg", "src2": "https://kitakyushucity.guide/features/detail/127bfc39-43d2-4f24-801b-83b165472ae7"}, {"g": "観光・アミューズメント", "n": "湯島", "a": "その他", "d": "熊本県上天草市", "r": "4.7", "h": "定期船1日5往復・島発最終16:00", "p": "船片道800円", "m": "人より猫が多い猫の島、江樋戸港から船約30分", "q": "湯島 熊本県上天草市", "c": false, "links": [], "img": "assets/57efacc12d2a.jpg", "src": "https://higojournal.com/archives/yushimatrip.html", "img2": "assets/581962443e22.jpg", "src2": "https://higojournal.com/archives/yushimatrip.html"}, {"g": "観光・アミューズメント", "n": "皿倉山", "a": "北九州", "d": "", "r": "4.5", "h": "11〜3月10:00〜20:00（ケーブルカー）", "p": "1,230円（ケーブルカー＋スロープカー往復）", "m": "新日本三大夜景、100億ドルの夜景", "q": "皿倉山 北九州", "c": false, "links": [["公式サイト", "https://www.sarakurayama-cablecar.co.jp/"]], "img": "assets/c9ad53ee22d5.jpg", "src": "https://www.city.kitakyushu.lg.jp/yahatahigashi/w5100145.html", "img2": "assets/0811c3f856d1.jpg", "src2": "https://ameblo.jp/yukizane/entry-12928937504.html"}, {"g": "観光・アミューズメント", "n": "糸島市", "a": "糸島", "d": "糸島市", "r": "4.1", "h": "不明", "p": "不明", "m": "海沿いのカフェ・観光エリア", "q": "糸島市", "c": false, "links": [], "img": "assets/cd1c3f306115.jpg", "src": "https://www.miraic.jp/online/sdgs/10971.html", "img2": "assets/c11e0e550066.jpg", "src2": "https://skyticket.jp/guide/40734/"}, {"g": "観光・アミューズメント", "n": "福岡市博物館", "a": "福岡市内その他", "d": "福岡市早良区百道浜", "r": "4.3", "h": "9:30〜17:30", "p": "入館料200円", "m": "国宝・金印の展示。12/28〜1/4休館のため旅行期間中は休館", "q": "福岡市博物館 福岡市早良区百道浜", "c": true, "links": [["公式サイト", "http://museum.city.fukuoka.jp/"]], "img": "assets/a4446626ce1f.jpg", "src": "https://www.crossroadfukuoka.jp/spot/12245", "img2": "assets/fff583ca2c69.jpg", "src2": "https://news.iqilu.com/shandong/shandonggedi/20240620/5671805.shtml"}, {"g": "観光・アミューズメント", "n": "NOBOLT", "a": "福岡市内その他", "d": "福岡市西区小戸", "r": "4.4", "h": "平日11:00〜20:00／土日祝9:00〜20:00", "p": "120分3,000円", "m": "屋内アスレチック、最終入場18:00", "q": "NOBOLT 福岡市西区小戸", "c": false, "links": [["公式サイト", "https://www.taito.co.jp/NOBOLT"]], "img": "assets/479f9d755847.jpg", "src": "https://www.fukuoka-navi.jp/33614", "img2": "assets/9430231cad93.jpg", "src2": "https://vialife.tw/3206/"}, {"g": "観光・アミューズメント", "n": "千仏鍾乳洞", "a": "北九州", "d": "北九州市小倉南区平尾台", "r": "4.3", "h": "平日9:00〜17:00／土日祝9:00〜18:00", "p": "入洞料大人1,100円", "m": "平尾台の鍾乳洞、奥は水の中を歩く。冬季入洞受付16:15まで", "q": "千仏鍾乳洞 北九州市小倉南区平尾台", "c": false, "links": [["公式サイト", "http://senbutsu-cave.com/"]], "img": "assets/7d9724706a3e.jpg", "src": "https://japan-travel.net/attractions/11038", "img2": "assets/b78dfed37019.jpg", "src2": "https://cheerdays.fcoop.or.jp/go-out/Sz6Z5"}, {"g": "観光・アミューズメント", "n": "Fluffy dogs", "a": "福岡市内その他", "d": "福岡市博多区山王", "r": "4.8", "h": "10:00〜17:00", "p": "不明", "m": "犬と触れ合えるペットカフェ", "q": "Fluffy dogs 福岡市博多区山王", "c": false, "links": [], "img": "assets/8ff029620134.jpg", "src": "https://fukuokahakata.goguynet.jp/2025/12/14/fluffy-dogs/", "img2": "assets/9838429e9f58.jpg", "src2": "https://fukuokahakata.goguynet.jp/2025/12/14/fluffy-dogs/"}, {"g": "観光・アミューズメント", "n": "太宰府天満宮", "a": "太宰府", "d": "太宰府市宰府", "r": "4.5", "h": "6:30〜18:30", "p": "参拝無料", "m": "学問の神様・菅原道真公、梅ヶ枝餅の参道（冬季の閉門時刻）", "q": "太宰府天満宮 太宰府市宰府", "c": false, "links": [["公式サイト", "https://www.dazaifutenmangu.or.jp/"]], "img": "assets/fbc395d013e9.jpg", "src": "http://www.crossroadfukuoka.jp/spot/12546", "img2": "assets/39883d1d6430.jpg", "src2": "https://goshuinatsume.jp/View/?v=10202"}, {"g": "温泉", "n": "鶴の湯", "a": "別府", "d": "別府市鶴見", "r": "4.5", "h": "不明", "p": "無料", "m": "メモ「秘湯❗️」／野趣あふれる露天風呂", "q": "鶴の湯 別府市鶴見", "c": false, "links": [], "img": "assets/22b524a5af3f.jpg", "src": "https://ameblo.pro/tottuanx/entry-11029174302.html", "img2": "assets/1f326f5adc8e.jpg", "src2": "https://apese.net/gurucomi/?id=597657"}, {"g": "宿泊", "n": "GRAND BASE 博多駅前", "a": "博多駅周辺", "d": "", "r": "4.3", "h": "不明", "p": "10,000〜20,000円/泊目安", "m": "博多駅南のアパートメントホテル", "q": "GRAND BASE 博多駅前 博多駅周辺", "c": false, "links": [["公式サイト", "https://grand-base.jp/"], ["Instagram", "https://www.instagram.com/grandbase_official/?hl=ja"]], "img": "assets/acc260e6f768.jpg", "src": "https://www.kyushuisland.com/ja/property/grand-base-hakata-station-aparthotel-fukuoka/rooms.html", "img2": "assets/c121a43b8bf1.jpg", "src2": "https://itravelblog.net/accommodation/grand-base-hakata/"}, {"g": "その他", "n": "とり若", "a": "別府", "d": "", "r": "4.5", "h": "9:00〜17:00", "p": "不明", "m": "鶏肉専門店（精肉）", "q": "とり若 別府", "c": false, "links": [], "img": "assets/2730418509d2.jpg", "src": "https://note.com/earsedit/n/n98db2dc6d2de", "img2": "assets/0ef84d7a8ca3.jpg", "src2": "https://wanderlog.com/ar/place/details/5872675/toriwaka"}, {"g": "その他", "n": "ポテトハウス", "a": "その他", "d": "糟屋郡新宮町", "r": "4.3", "h": "不明", "p": "不明", "m": "", "q": "ポテトハウス 糟屋郡新宮町", "c": false, "links": [], "img": "assets/7f194d649e70.jpg", "src": "https://entabe.com/amp/37128/potatohouse-potato-chips-review", "img2": "assets/d06a44b67fb7.jpg", "src2": "https://www.lavietaste.com/zh-TW/restaurant/228030"}, {"g": "その他", "n": "ここから", "a": "その他", "d": "", "r": "4.4", "h": "不明", "p": "不明", "m": "", "q": "ここから 福岡", "c": false, "links": []}, {"g": "カフェ・スイーツ・パン", "n": "シュガーバターの木 博多阪急店", "a": "博多駅周辺", "d": "福岡市博多区博多駅中央街1-1 博多阪急 B1F", "r": "評価なし", "h": "10:00〜20:00", "p": "900〜1,400円目安", "m": "博多阪急B1F・博多限定あまおう苺バター", "q": "シュガーバターの木 博多阪急店 福岡市博多区博多駅中央街1-1 博多阪急 B1F", "c": false, "links": [["公式サイト", "https://www.sugarbuttertree.jp/"]], "img": "assets/51b03cb34c18.jpg", "src": "https://crea.bunshun.jp/articles/-/50121?page=3", "img2": "assets/dc4d56d6c3ab.jpg", "src2": "https://prtimes.jp/main/html/rd/p/000000333.000025606.html"}, {"g": "和食・郷土料理", "n": "音羽屋", "a": "北九州", "d": "北九州市八幡西区竹末2丁目1-1", "r": "評価なし", "h": "9:00〜15:00（水〜日）", "p": "不明", "m": "天むす・惣菜／弁当（天むすびの音羽屋）", "q": "音羽屋 北九州市八幡西区竹末2丁目1-1", "c": false, "links": [], "img": "assets/b8cd6aa65248.jpg", "src": "https://kitakyusyu.follow-up.co.jp/shopping/yahatanishi-otowaya-w030-20210925/", "img2": "assets/c2eb93452801.jpg", "src2": "https://kitakyusyu.follow-up.co.jp/shopping/yahatanishi-otowaya-w030-20210925/"}];
+var GENRE_COLORS = {
+ "ラーメン":"#ff8a5c","もつ鍋":"#e8437a","屋台・居酒屋":"#f2b705","イタリアン・洋食":"#7ac74f",
+ "カフェ・スイーツ・パン":"#ff7aa8","和食・郷土料理":"#2fbfa5","中華・アジア":"#ff5c5c",
+ "古着・ヴィンテージ":"#9b7ede","ショッピング・雑貨":"#4db8e8","観光・アミューズメント":"#38c6d9",
+ "温泉":"#5cc8e8","宿泊":"#8a7ae8","その他":"#b8a9c9"
+};
+var GENRE_EMOJI = {
+ "ラーメン":"🍜","もつ鍋":"🍲","屋台・居酒屋":"🏮","イタリアン・洋食":"🍕",
+ "カフェ・スイーツ・パン":"🍰","和食・郷土料理":"🍱","中華・アジア":"🥟",
+ "古着・ヴィンテージ":"👕","ショッピング・雑貨":"🛍️","観光・アミューズメント":"🎡",
+ "温泉":"♨️","宿泊":"🛏️","その他":"📍"
+};
+var state = {q:"", genre:"", area:"", sort:"genre", favMode:"all"};
+var openSet = {};
+/* 「気になる」はこの端末のブラウザに保存する（名前で持つので、
+   候補の追加・並び替えがあってもずれない） */
+var FAV_KEY = "fukuoka-list-favs-v1";
+var favs = {};
+try{
+  (JSON.parse(localStorage.getItem(FAV_KEY) || "[]") || []).forEach(function(n){ favs[n] = true; });
+}catch(e){}
+function saveFavs(){
+  try{
+    localStorage.setItem(FAV_KEY, JSON.stringify(
+      Object.keys(favs).filter(function(k){ return favs[k]; })));
+  }catch(e){}
+}
+/* --- みんなで共有するお気に入り（♡） ---
+   登録は共有データ（Googleスプレッドシート）に保存され、全員の画面に
+   「〇〇さんが登録」と表示される。自分で付けた♡だけ外せる。
+   お名前はこの端末に保存し、最初の一回だけ入力してもらう。 */
+var SHARED_API = "https://script.google.com/macros/s/AKfycbxJCrhgeYMnqWTOvt2AaYo3zXEyzTW4Kb_gteoTTjuYGQJJibtVV9rGnuUjQmXoOoWK/exec";
+var NAME_KEY = "fukuoka-list-my-name-v1";
+var NAMES_KEY = "fukuoka-list-my-names-v1";
+var MIGRATED_KEY = "fukuoka-list-favs-migrated-v1";
+var myName = "", myNames = [], migrated = false;
+try{
+  myName = localStorage.getItem(NAME_KEY) || "";
+  myNames = JSON.parse(localStorage.getItem(NAMES_KEY) || "[]") || [];
+  migrated = localStorage.getItem(MIGRATED_KEY) === "1";
+}catch(e){}
+if(myName && myNames.indexOf(myName) === -1) myNames.unshift(myName);
+var sharedFavs = [], regMap = {}, sharedLoaded = false, sharedError = false;
+var pendingFav = null;   /* 名前入力後に実行する♡操作 {place, action} */
+var pendingMode = null;  /* 名前入力後に切り替える表示 */
+
+function lockBody(){ document.body.style.overflow = "hidden"; }
+function unlockBody(){
+  if(document.querySelector(".sheet-backdrop.show")) return;
+  var lb = document.getElementById("lightbox");
+  if(lb && lb.classList.contains("show")) return;
+  document.body.style.overflow = "";
+}
+function rebuildRegMap(){
+  regMap = {};
+  sharedFavs.forEach(function(f){
+    if(!f || !f.name || !f.place) return;
+    if(!regMap[f.place]) regMap[f.place] = [];
+    if(regMap[f.place].indexOf(f.name) === -1) regMap[f.place].push(f.name);
+  });
+}
+function setShared(list){
+  sharedFavs = Array.isArray(list) ? list : [];
+  rebuildRegMap();
+  sharedLoaded = true; sharedError = false;
+}
+function regsOf(d){ return regMap[d.n] || []; }
+function mineNameFor(d){
+  var regs = regsOf(d);
+  if(myName && regs.indexOf(myName) !== -1) return myName;
+  /* 名前を変更しても、この端末で使った名前の登録は自分で外せる */
+  for(var i=0;i<regs.length;i++) if(myNames.indexOf(regs[i]) !== -1) return regs[i];
+  return null;
+}
+function isMine(d){
+  if(mineNameFor(d)) return true;
+  /* 共有へ移行前は、この端末に保存されていた♡を自分のものとして表示する */
+  return !migrated && !!favs[d.n];
+}
+function hasAnyFav(d){ return regsOf(d).length > 0 || (!migrated && !!favs[d.n]); }
+
+var toastTimer = null;
+function toast(msg){
+  var el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 4200);
+}
+var syncTimer = null;
+function setSync(msg, isError, sticky){
+  var el = document.getElementById("sync-status");
+  if(syncTimer){ clearTimeout(syncTimer); syncTimer = null; }
+  if(!msg){ el.className = "sync-status"; el.innerHTML = ""; return; }
+  el.className = "sync-status show" + (isError ? " error" : "");
+  el.innerHTML = esc(msg) + (isError
+    ? ' <button type="button" id="sync-retry">もう一度読み込む</button>' : "");
+  if(!sticky && !isError) syncTimer = setTimeout(function(){ setSync(""); }, 3500);
+}
+function fetchShared(opts){
+  opts = opts || {};
+  if(!opts.quiet && !sharedLoaded) setSync("みんなの♡を読み込んでいます…", false, true);
+  return fetch(SHARED_API, {method:"GET"})
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      if(!j || !j.ok) throw new Error("bad response");
+      var before = JSON.stringify(sharedFavs);
+      setShared(j.favorites);
+      if(JSON.stringify(sharedFavs) !== before || !opts.quiet) render();
+      if(!opts.quiet) setSync("みんなの♡は最新です。");
+      return true;
+    })
+    .catch(function(){
+      sharedError = true;
+      if(!opts.quiet){
+        setSync("みんなの♡を読み込めませんでした。通信環境を確認してください。", true, true);
+        render();
+      }
+      return false;
+    });
+}
+var postChain = Promise.resolve();
+function postShared(name, place, action){
+  /* CORSプリフライトを避けるため、text/plain でJSON文字列を送る */
+  var run = function(){
+    return fetch(SHARED_API, {method:"POST",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({name:name, place:place, action:action})})
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if(!j || !j.ok) throw new Error("bad response");
+        setShared(j.favorites);
+        render();
+      });
+  };
+  postChain = postChain.then(run, run);
+  return postChain;
+}
+function applyLocalFav(name, place, action){
+  if(action === "add"){
+    var exists = sharedFavs.some(function(f){ return f.name===name && f.place===place; });
+    if(!exists) sharedFavs.push({name:name, place:place});
+  }else{
+    sharedFavs = sharedFavs.filter(function(f){ return !(f.name===name && f.place===place); });
+  }
+  rebuildRegMap();
+}
+function toggleFav(d){
+  if(!myName){
+    pendingFav = {place:d.n, action:isMine(d) ? "remove" : "add"};
+    openNameSheet();
+    return;
+  }
+  if(isMine(d)){
+    var who = mineNameFor(d);
+    if(!who){ /* この端末だけに残っていた♡ */
+      delete favs[d.n]; saveFavs(); render();
+      toast("「" + d.n + "」の♡を外しました。");
+      return;
+    }
+    applyLocalFav(who, d.n, "remove"); render();
+    postShared(who, d.n, "remove").then(function(){
+      toast("「" + d.n + "」の♡を外しました。");
+    }).catch(function(){
+      applyLocalFav(who, d.n, "add"); render();
+      toast("通信に失敗したため、変更を元に戻しました。電波の良い場所でもう一度お試しください。");
+    });
+  }else{
+    applyLocalFav(myName, d.n, "add"); render();
+    postShared(myName, d.n, "add").then(function(){
+      toast("「" + d.n + "」に♡を付けました。みんなにも共有されます。");
+    }).catch(function(){
+      applyLocalFav(myName, d.n, "remove"); render();
+      toast("通信に失敗したため、変更を元に戻しました。電波の良い場所でもう一度お試しください。");
+    });
+  }
+}
+/* この端末に保存されていた♡を、共有側へ移す（端末側のデータは消さない） */
+function migrateLocalFavs(){
+  if(migrated || !myName) return Promise.resolve();
+  var places = Object.keys(favs).filter(function(k){ return favs[k]; });
+  if(!places.length){
+    migrated = true;
+    try{ localStorage.setItem(MIGRATED_KEY, "1"); }catch(e){}
+    return Promise.resolve();
+  }
+  setSync("この端末に保存されていた♡を、みんなで共有できるように移しています…", false, true);
+  return fetchShared({quiet:true}).then(function(ok){
+    if(!ok) throw new Error("fetch failed");
+    var missing = places.filter(function(p){
+      return (regMap[p] || []).indexOf(myName) === -1;
+    });
+    var chain = Promise.resolve();
+    missing.forEach(function(p){
+      chain = chain.then(function(){ return postShared(myName, p, "add"); });
+    });
+    return chain;
+  }).then(function(){
+    migrated = true;
+    try{ localStorage.setItem(MIGRATED_KEY, "1"); }catch(e){}
+    setSync("この端末の♡ " + places.length + " 件を共有しました。");
+    render();
+  }).catch(function(){
+    setSync("この端末の♡の共有に失敗しました。次に開いたときに、もう一度試します。", true, true);
+  });
+}
+function updateNamebar(){
+  var label = document.getElementById("namebar-label");
+  var action = document.getElementById("namebar-action");
+  if(myName){
+    label.textContent = "👤 " + myName + "さんとして登録中";
+    action.textContent = "名前を変更";
+  }else{
+    label.textContent = "👤 お名前を設定すると、♡をみんなで共有できます";
+    action.textContent = "設定する";
+  }
+}
+function openNameSheet(){
+  var sheet = document.getElementById("name-sheet");
+  var changing = !!myName;
+  document.getElementById("name-title").textContent = changing
+    ? "👤 お名前を変更する" : "👤 お名前を教えてください";
+  document.getElementById("name-save").textContent = changing
+    ? "この名前に変更する" : "この名前で始める";
+  document.getElementById("name-desc").textContent = changing
+    ? "変更すると、これから付ける♡は新しいお名前で表示されます。すでに登録した♡の表示名は変わりませんが、この端末からは引き続き外せます。"
+    : "♡を付けると「〇〇さんが登録」と表示され、旅行メンバーみんなで共有されます。お名前はこの端末に保存されるので、入力は最初の一回だけです。あとから変更もできます。";
+  var localN = migrated ? 0
+    : Object.keys(favs).filter(function(k){ return favs[k]; }).length;
+  var note = document.getElementById("name-migrate-note");
+  if(!changing && localN > 0){
+    note.hidden = false;
+    note.textContent = "この端末に保存されていた♡ " + localN + " 件も、あなたのお名前で共有します。";
+  }else note.hidden = true;
+  var input = document.getElementById("name-input");
+  input.value = myName;
+  document.getElementById("name-error").hidden = true;
+  sheet.classList.add("show"); sheet.setAttribute("aria-hidden","false");
+  lockBody();
+  setTimeout(function(){ input.focus(); }, 60);
+}
+function closeNameSheet(){
+  var sheet = document.getElementById("name-sheet");
+  if(!sheet.classList.contains("show")) return;
+  sheet.classList.remove("show"); sheet.setAttribute("aria-hidden","true");
+  unlockBody();
+}
+function cancelNameSheet(){
+  pendingFav = null; pendingMode = null;
+  closeNameSheet();
+}
+function saveName(){
+  var input = document.getElementById("name-input");
+  var name = input.value.trim().slice(0, 20);
+  if(!name){
+    document.getElementById("name-error").hidden = false;
+    input.focus();
+    return;
+  }
+  var isNew = !myName;
+  myName = name;
+  if(myNames.indexOf(name) === -1) myNames.unshift(name);
+  try{
+    localStorage.setItem(NAME_KEY, myName);
+    localStorage.setItem(NAMES_KEY, JSON.stringify(myNames));
+  }catch(e){}
+  closeNameSheet();
+  updateNamebar(); render();
+  toast(isNew
+    ? "お名前を「" + name + "」に設定しました。♡を付けると、みんなに共有されます。"
+    : "お名前を「" + name + "」に変更しました。");
+  migrateLocalFavs().then(function(){
+    if(pendingMode){
+      state.favMode = pendingMode; pendingMode = null;
+      render(); scrollToListTop();
+    }
+    if(pendingFav){
+      var d = null;
+      DATA.forEach(function(x){ if(x.n === pendingFav.place) d = x; });
+      var act = pendingFav.action; pendingFav = null;
+      if(d && ((act === "add" && !isMine(d)) || (act === "remove" && isMine(d))))
+        toggleFav(d);
+    }
+  });
+}
+document.getElementById("namebar-btn").addEventListener("click", openNameSheet);
+document.getElementById("name-save").addEventListener("click", saveName);
+document.getElementById("name-cancel").addEventListener("click", cancelNameSheet);
+document.getElementById("name-close-x").addEventListener("click", cancelNameSheet);
+document.getElementById("name-sheet").addEventListener("click", function(e){
+  if(e.target === this) cancelNameSheet();
+});
+document.getElementById("name-input").addEventListener("keydown", function(e){
+  if(e.key === "Enter"){ e.preventDefault(); saveName(); }
+});
+document.getElementById("sync-status").addEventListener("click", function(e){
+  if(e.target.id === "sync-retry") fetchShared();
+});
+
+DATA.forEach(function(d,i){ d.id = i; });
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function mapsUrl(d){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(d.q);}
+function dirUrl(d){return "https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(d.q);}
+
+/* --- 近い順用の位置 ---
+   各候補の実際の座標（住所・地名から特定できた範囲）を COORDS に持つ。
+   特定できなかったものは目安として表示するか、距離不明で後ろに回す。
+   新しい場所を DATA に足したら COORDS にも同じ位置へ座標を足すこと
+   （足し忘れた場合はエリア中心の目安になる）。 */
+var AREA_COORDS = {
+ "博多駅周辺":[33.5897,130.4207],"天神・大名":[33.589,130.397],"中洲":[33.593,130.407],
+ "福岡市内その他":[33.585,130.395],"北九州":[33.887,130.883],"別府":[33.284,131.491],
+ "糸島":[33.557,130.197],"太宰府":[33.516,130.528],"由布・湯布院":[33.266,131.355],
+ "その他":[33.59,130.40]
+};
+/* 各候補の座標 [緯度, 経度, 精度]。精度 1=店舗・場所の座標、0=住所・地名からの目安、-1=特定できず距離不明。DATAと同じ並び順。 */
+var COORDS = [[33.58744,130.42466,1],[33.5907,130.3987,0],[33.59117,130.42119,1],[33.5895,130.4165,0],[33.5919,130.40781,1],[33.602,130.426,0],[33.58284,130.35879,1],[33.55813,130.19814,1],[33.5905,130.4195,0],[33.5905,130.4245,0],[33.31534,130.52567,1],[33.549,130.369,0],[33.5878,130.4048,0],[33.58691,130.40593,1],[33.78675,130.56379,1],[33.58819,130.41707,1],[33.5815,130.3995,0],[33.5865,130.3935,0],[33.595,130.435,0],[33.58818,130.41256,1],[33.587,130.395,0],[33.587,130.395,0],[33.88277,130.8809,1],[33.58294,130.41377,1],[33.59068,130.40797,1],[33.59044,130.40819,1],[33.88769,130.8737,1],[33.5877,130.4016,0],[33.58568,130.40433,1],[33.84652,130.62735,1],[33.88364,130.88033,1],[33.26321,131.33,1],[33.59292,130.40024,1],[33.59047,130.37505,1],[33.59224,130.42159,1],[33.32203,130.5551,1],[33.58949,130.45312,1],[33.57607,130.37229,1],[33.58845,130.40295,1],[33.5912,130.42117,1],[33.5911,130.3722,0],[33.887,130.883,0],[33.31812,131.45256,1],[33.2775,131.506,0],[33.56424,130.42255,1],[33.55367,130.39631,1],[32.78894,130.75275,1],[33.61631,130.23201,1],[33.59014,130.41401,1],[33.594,130.38,0],[33.58118,130.35054,1],[33.81634,130.9505,1],[33.57727,130.38617,1],[33.55323,130.42852,1],[33.58155,130.40351,1],[33.58993,130.42099,1],[33.59477,130.41283,1],[33.565,130.414,0],[33.589,130.399,0],[33.66933,130.44297,1],[33.8639,130.52819,1],[33.55774,130.37877,1],[33.52,130.532,0],[33.94555,130.96555,1],[33.29884,131.49721,1],[33.31054,131.48658,1],[33.58244,130.39656,1],[33.91357,130.66727,1],[33.593,130.407,0],[33.589,130.399,0],[33.58722,130.39234,1],[33.59123,130.40402,1],[33.59553,130.41122,1],[33.86505,130.76431,1],[33.31592,131.47881,1],[33.30098,131.49952,1],[33.69198,130.45204,1],[33.68766,130.43349,1],[33.58693,130.3964,1],[33.65146,130.48919,1],[33.58567,130.39309,1],[33.5888,130.4193,0],[33.51332,130.51825,1],[33.5909,130.4207,0],[33.90027,130.85551,1],[33.53835,130.15562,1],[33.64824,130.79237,1],[33.59053,130.42107,1],[33.58192,130.39808,1],[33.59081,130.3985,1],[33.62826,130.44359,1],[33.57953,130.39837,1],[33.58938,130.39765,1],[33.587,130.395,0],[33.58592,130.39345,1],[33.64296,130.50544,1],[33.58735,130.39658,1],[33.26705,131.36558,1],[33.8466,130.7968,0],[32.59913,130.34115,1],[33.8466,130.7968,1],[33.5577,130.1931,0],[33.5899,130.3538,1],[33.59628,130.32152,1],[33.75436,130.90432,1],[33.58338,130.43089,1],[33.52135,130.5347,1],[33.288,131.47,0],[33.586,130.418,0],[33.31539,131.47568,1],[33.69541,130.45598,1],[0,0,-1],[33.5899,130.4206,1],[33.84925,130.74825,1]];
+DATA.forEach(function(d,i){
+  var c = COORDS[i];
+  if(c && c[2] >= 0){ d.lat = c[0]; d.lng = c[1]; d.coordPrec = c[2]; }
+  else if(c){ d.lat = null; d.lng = null; d.coordPrec = -1; }
+  else { var a = AREA_COORDS[d.a] || [33.59,130.40]; d.lat = a[0]; d.lng = a[1]; d.coordPrec = 0; }
+});
+
+var geoPos = null, geoMode = null, geoWatchId = null, geoUpdated = null;
+var geoPending = false, geoError = "";
+var GEO_KEY = "fukuoka-list-geo-always";
+function distKm(d){
+  if(!geoPos || d.lat==null) return null;
+  var R = 6371, p = Math.PI/180;
+  var dLat = (d.lat-geoPos.lat)*p, dLng = (d.lng-geoPos.lng)*p;
+  var a = Math.sin(dLat/2)*Math.sin(dLat/2)
+    + Math.cos(geoPos.lat*p)*Math.cos(d.lat*p)*Math.sin(dLng/2)*Math.sin(dLng/2);
+  return 2*R*Math.asin(Math.sqrt(a));
+}
+/* 距離は現在地からその店の座標までの直線距離。
+   目安座標の店は「（目安）」、座標不明の店は「距離不明」と分かるようにする */
+function fmtDist(km){
+  if(km==null) return "距離不明";
+  if(km < 0.1) return "約" + Math.max(10, Math.round(km*1000/10)*10) + "m";
+  if(km < 1) return "約" + Math.round(km*1000/50)*50 + "m";
+  if(km < 10) return "約" + km.toFixed(1) + "km";
+  return "約" + Math.round(km) + "km";
+}
+function distLabel(d){
+  if(d.coordPrec < 0) return "距離不明";
+  return fmtDist(distKm(d)) + (d.coordPrec===0 ? "（目安）" : "");
+}
+function geoModeLabel(){
+  return geoMode==="once" ? "今1回だけ"
+    : geoMode==="watch" ? "ページを開いている間ずっと"
+    : geoMode==="always" ? "今後ずっと（自動）" : "";
+}
+function renderGeoStatus(){
+  var el = document.getElementById("geo-status");
+  if(geoError){
+    el.className = "geo-status show error";
+    el.innerHTML = esc(geoError)
+      + '<div class="geo-actions"><button type="button" class="primary" data-geo-action="choose">使い方を選んでやり直す</button>'
+      + '<button type="button" data-geo-action="dismiss">閉じる</button></div>';
+    return;
+  }
+  if(geoPending && !geoPos){
+    el.className = "geo-status show";
+    el.innerHTML = "📍 現在地を調べているよ…（" + esc(geoModeLabel()) + "）端末で許可の確認が出たら選んでね。";
+    return;
+  }
+  /* 取得できたら常時表示はしない。変更・停止は「📍 近い順」の
+     再タップ（長押しでも可）から開くシートで行う */
+  el.className = "geo-status"; el.innerHTML = "";
+}
+function openGeoSheet(){
+  var sheet = document.getElementById("geo-sheet");
+  sheet.classList.add("show"); sheet.setAttribute("aria-hidden","false");
+  lockBody();
+  document.querySelectorAll("[data-geo-mode]").forEach(function(b){
+    b.classList.toggle("current", b.getAttribute("data-geo-mode")===geoMode);
+  });
+  document.getElementById("geo-stop").hidden = !(geoMode || geoPos);
+  var first = sheet.querySelector("[data-geo-mode]");
+  if(first) first.focus();
+}
+function closeGeoSheet(){
+  var sheet = document.getElementById("geo-sheet");
+  sheet.classList.remove("show"); sheet.setAttribute("aria-hidden","true");
+  unlockBody();
+}
+function stopGeo(clearPos){
+  if(geoWatchId!=null && navigator.geolocation) navigator.geolocation.clearWatch(geoWatchId);
+  geoWatchId = null; geoMode = null; geoPending = false;
+  try{ localStorage.removeItem(GEO_KEY); }catch(e){}
+  if(clearPos){
+    geoPos = null; geoUpdated = null;
+    if(state.sort==="nearby") state.sort = "genre";
+  }
+}
+function geoSuccess(pos, isFirst){
+  if(!isFirst && geoPos){
+    var moved = Math.abs(pos.coords.latitude-geoPos.lat) + Math.abs(pos.coords.longitude-geoPos.lng);
+    if(moved < 0.0004) return; /* 少ししか動いていないときは並び直さない */
+  }
+  var y = window.scrollY;
+  geoPos = {lat:pos.coords.latitude, lng:pos.coords.longitude, acc:pos.coords.accuracy};
+  geoUpdated = new Date(); geoPending = false; geoError = "";
+  state.sort = "nearby";
+  render();
+  if(isFirst){
+    var list = document.getElementById("list");
+    if(list) list.scrollIntoView({behavior:"smooth", block:"start"});
+  } else {
+    window.scrollTo(0, y);
+  }
+}
+function geoFail(err){
+  geoPending = false;
+  var msg;
+  if(err && err.code===1){
+    msg = "位置情報が許可されなかったよ。近い順を使うときは、端末やブラウザの設定でこのページの位置情報を許可してね。";
+    try{ localStorage.removeItem(GEO_KEY); }catch(e){}
+    if(!geoPos) geoMode = null;
+  } else if(err && err.code===3){
+    msg = "現在地を調べるのに時間がかかりすぎたよ。電波の良い場所でもう一度試してみてね。";
+  } else {
+    msg = "現在地を取得できなかったよ。この画面では位置情報が使えない場合もあるから、ブラウザで開き直すか、もう一度試してみてね。";
+  }
+  geoError = msg;
+  if(!geoPos && state.sort==="nearby") state.sort = "genre";
+  render();
+}
+function startGeo(mode, silent){
+  geoError = "";
+  if(!navigator.geolocation){
+    geoError = "この端末・ブラウザでは位置情報が使えないみたい。エリアで絞り込んで探してみてね。";
+    render(); return;
+  }
+  if(geoWatchId!=null) navigator.geolocation.clearWatch(geoWatchId);
+  geoWatchId = null;
+  geoMode = mode; geoPending = true;
+  try{
+    if(mode==="always") localStorage.setItem(GEO_KEY,"1");
+    else localStorage.removeItem(GEO_KEY);
+  }catch(e){}
+  render();
+  if(!silent){
+    var tb = document.querySelector(".toolbar");
+    if(tb) tb.scrollIntoView({behavior:"smooth", block:"start"});
+  }
+  var first = true;
+  var opts = {enableHighAccuracy:true, timeout:15000, maximumAge: mode==="once" ? 30000 : 5000};
+  if(mode==="once"){
+    navigator.geolocation.getCurrentPosition(function(pos){ geoSuccess(pos,!silent); }, geoFail, opts);
+  } else {
+    geoWatchId = navigator.geolocation.watchPosition(function(pos){
+      geoSuccess(pos, first && !silent); first = false;
+    }, geoFail, opts);
+  }
+}
+
+function counts(key){
+  var m={}, order=[];
+  DATA.forEach(function(d){ if(!(d[key] in m)){m[d[key]]=0;order.push(d[key]);} m[d[key]]++; });
+  return order.map(function(k){return [k,m[k]];});
+}
+var genreCounts = counts("g"), areaCounts = counts("a")
+  .sort(function(x,y){return y[1]-x[1];});
+
+document.getElementById("total-count").textContent = DATA.length;
+
+function fillSelect(id, countsList, allLabel, icon){
+  var el = document.getElementById(id);
+  var html = '<option value="">' + icon + ' ' + allLabel + ' ' + DATA.length + '</option>';
+  html += countsList.map(function(p){
+    return '<option value="' + esc(p[0]) + '">' + esc(p[0]) + ' ' + p[1] + '</option>';
+  }).join("");
+  el.innerHTML = html;
+}
+fillSelect("genre-select", genreCounts, "全ジャンル", "🍽");
+fillSelect("area-select", areaCounts, "全エリア", "📍");
+
+function scrollToListTop(){
+  var list = document.getElementById("list");
+  var tb = document.querySelector(".toolbar");
+  if(!list) return;
+  var y = list.getBoundingClientRect().top + window.scrollY - (tb ? tb.offsetHeight : 0) - 6;
+  window.scrollTo({top:Math.max(0,y), behavior:"smooth"});
+}
+function renderFilters(){
+  document.getElementById("genre-select").value = state.genre;
+  document.getElementById("area-select").value = state.area;
+  document.querySelectorAll(".sort-btn").forEach(function(b){
+    b.classList.toggle("on", b.getAttribute("data-sort")===state.sort);
+    if(b.getAttribute("data-sort")==="nearby"){
+      /* 位置情報の状態はこのボタンの表示だけで示す */
+      b.textContent = (geoPending && !geoPos) ? "📍 取得中…"
+        : geoPos ? "📍 近い順 ●" : "📍 近い順";
+      b.setAttribute("aria-label", geoPos
+        ? "現在地から近い順（位置情報オン。再タップか長押しで変更・停止）"
+        : "現在地から近い順");
+    }
+  });
+}
+
+/* 検索用の正規化：全角/半角、カタカナ→ひらがな、小さいかな→大きいかな、
+   長音・記号・空白の揺れを吸収する（例「らーめん」「ラーメン」「らめん」が同じ） */
+function norm(s){
+  s = String(s==null?"":s).normalize("NFKC").toLowerCase();
+  s = s.replace(/[\u30a1-\u30f6]/g, function(c){
+    return String.fromCharCode(c.charCodeAt(0) - 0x60);
+  });
+  var map = {"ぁ":"あ","ぃ":"い","ぅ":"う","ぇ":"え","ぉ":"お","ゃ":"や","ゅ":"ゆ",
+    "ょ":"よ","っ":"つ","ゎ":"わ","ゕ":"か","ゖ":"け","ゐ":"い","ゑ":"え","を":"お",
+    "づ":"ず","ぢ":"じ","ゔ":"う"};
+  s = s.replace(/[ぁぃぅぇぉゃゅょっゎゕゖゐゑをづぢゔ]/g, function(c){ return map[c]; });
+  s = s.replace(/[\s・ー\-‐―—~〜.,、。\/()（）「」『』【】!！?？:：;；'’"”&＆+＋]/g, "");
+  return s;
+}
+/* エリア・ジャンルは読み仮名でも引けるようにする（例「てんじん」「もつなべ」） */
+var READINGS = {
+  "天神・大名":"てんじん だいみょう","博多駅周辺":"はかたえき はかた","中洲":"なかす",
+  "福岡市内その他":"ふくおか しない","北九州":"きたきゅうしゅう こくら",
+  "別府":"べっぷ","糸島":"いとしま","太宰府":"だざいふ","由布・湯布院":"ゆふ ゆふいん",
+  "もつ鍋":"もつなべ","屋台・居酒屋":"やたい いざかや","イタリアン・洋食":"いたりあん ようしょく",
+  "カフェ・スイーツ・パン":"かふぇ すいーつ ぱん","和食・郷土料理":"わしょく きょうどりょうり",
+  "中華・アジア":"ちゅうか あじあ","古着・ヴィンテージ":"ふるぎ びんてーじ",
+  "ショッピング・雑貨":"しょっぴんぐ ざっか","観光・アミューズメント":"かんこう あみゅーずめんと",
+  "温泉":"おんせん","宿泊":"しゅくはく ほてる"
+};
+DATA.forEach(function(d){
+  /* 読み仮名は語ごとに区切って、語をまたいだ部分一致を防ぐ */
+  var parts = [norm(d.n + " " + d.g + " " + d.a + " " + (d.d||"") + " " + (d.m||""))];
+  ((READINGS[d.g]||"") + " " + (READINGS[d.a]||"")).split(/\s+/).forEach(function(w){
+    if(w) parts.push(norm(w));
+  });
+  d.hay = parts.join("|");
+});
+function filtered(){
+  /* 空白で区切った複数語は AND（例「天神 ラーメン」） */
+  var tokens = state.q.split(/[\s　]+/).map(norm).filter(function(t){ return t; });
+  return DATA.filter(function(d){
+    if(state.genre && d.g!==state.genre) return false;
+    if(state.area && d.a!==state.area) return false;
+    if(state.favMode === "mine" && !isMine(d)) return false;
+    if(state.favMode === "everyone" && !hasAnyFav(d)) return false;
+    for(var i=0;i<tokens.length;i++){
+      if(d.hay.indexOf(tokens[i])===-1) return false;
+    }
+    return true;
+  });
+}
+
+function cardHtml(d){
+  var open = !!openSet[d.id];
+  var rating = (d.r && d.r!=="評価なし")
+    ? '<span><span class="star">★</span> '+esc(d.r)+'</span>' : "";
+  var price = (d.p && d.p!=="不明") ? '<span>'+esc(d.p)+'</span>' : "";
+  var warn = d.c ? '<span class="warn">⚠ 要確認</span>' : "";
+  var dist = geoPos ? '<span class="dist">📍 '+distLabel(d)+'</span>' : "";
+  var area = esc(d.a) + (d.d ? "（"+esc(d.d)+"）" : "");
+  var rows = "";
+  rows += '<div class="drow"><dt>ジャンル</dt><dd>'+esc(d.g)+'</dd></div>';
+  rows += '<div class="drow"><dt>エリア</dt><dd>'+area+'</dd></div>';
+  if(geoPos) rows += '<div class="drow"><dt>現在地から</dt><dd>'+(d.coordPrec<0 ? '距離不明（場所を特定できなかったよ）' : distLabel(d)+'（直線距離'+(d.coordPrec===0?'・場所は目安':'')+'）')+'</dd></div>';
+  if(d.r) rows += '<div class="drow"><dt>評価</dt><dd>'+(d.r==="評価なし"?"評価なし":"★ "+esc(d.r))+'</dd></div>';
+  rows += '<div class="drow"><dt>営業時間</dt><dd>'+esc(d.h||"不明")+'</dd></div>';
+  rows += '<div class="drow"><dt>料金目安</dt><dd>'+esc(d.p||"不明")+'</dd></div>';
+  if(d.m) rows += '<div class="drow"><dt>メモ</dt><dd>'+esc(d.m)+'</dd></div>';
+  var btns = '<a class="btn map" href="'+mapsUrl(d)+'" target="_blank" rel="noopener">📍 Googleマップで開く</a>'
+    + '<a class="btn sub" href="'+dirUrl(d)+'" target="_blank" rel="noopener">🧭 ここへの経路</a>';
+  (d.links||[]).forEach(function(l){
+    var icon = l[0]==="Instagram" ? "📷 " : "🌐 ";
+    btns += '<a class="btn sub" href="'+esc(l[1])+'" target="_blank" rel="noopener">'+icon+esc(l[0])+'</a>';
+  });
+  var gcol = GENRE_COLORS[d.g] || "#b8a9c9";
+  var thumb = '<span class="thumb" style="background:'+gcol+'33" aria-hidden="true">'
+    + (GENRE_EMOJI[d.g] || "📍")
+    + (d.img ? '<img src="'+esc(d.img)+'" alt="" loading="lazy" decoding="async" onerror="this.classList.add(\'broken\')">' : "")
+    + '</span>';
+  /* 詳細の写真はサムネイルとは別の写真(img2)。開くまでは読み込まない */
+  var photo = d.img2
+    ? '<figure class="detail-photo">'
+      + '<button type="button" class="detail-photo-btn" data-zoom="'+d.id+'" aria-label="'+esc(d.n)+'の写真を大きく見る">'
+      + '<img '+(open?'src="'+esc(d.img2)+'" ':'')+'data-src="'+esc(d.img2)+'" alt="'+esc(d.n)+'の写真" loading="lazy" decoding="async">'
+      + '<span class="zoom-hint">🔍 タップで拡大</span></button>'
+      + (d.src2 ? '<figcaption><a href="'+esc(d.src2)+'" target="_blank" rel="noopener">写真の出典 ↗</a></figcaption>' : "")
+      + '</figure>'
+    : "";
+  var regs = regsOf(d);
+  var mine = isMine(d);
+  var regLine = regs.length
+    ? '<span class="registrants">♥ ' + regs.map(function(n){
+        return esc(n) + "さん" + (n === myName ? "（あなた）" : "");
+      }).join("・") + 'が登録</span>'
+    : "";
+  return '<article class="card'+(open?" open":"")+'" data-id="'+d.id+'">'
+    + '<div class="card-head">'
+    +   '<button type="button" class="card-main" data-toggle="'+d.id+'" aria-expanded="'+open+'">'
+    +     thumb
+    +     '<span class="card-text"><span class="name">'+esc(d.n)+'</span>'
+    +     '<span class="meta"><span class="genre"><span style="color:'+gcol+'" aria-hidden="true">●</span> '+esc(d.g)+'</span>'+dist+'<span>'+esc(d.a)+'</span>'+rating+warn+'</span>'+regLine+'</span>'
+    +   '</button>'
+    +   '<button type="button" class="heart'+(mine?" on":(regs.length?" others":""))+'" data-fav="'+d.id+'" aria-pressed="'+mine+'" aria-label="'+(mine?"お気に入りから外す":"お気に入りに登録する（みんなに共有されます）")+'">'+(mine?"♥":"♡")+'</button>'
+    +   '<span class="chev" aria-hidden="true">▾</span>'
+    + '</div>'
+    + '<div class="detail"'+(open?"":" inert")+'><div class="detail-inner"><div class="detail-pad">'+photo+'<dl style="margin:0">'+rows+'</dl><div class="btns">'+btns+'</div></div></div></div>'
+    + '</article>';
+}
+
+function render(){
+  renderFilters();
+  renderGeoStatus();
+  var items = filtered();
+  var cond = [];
+  if(state.favMode === "mine") cond.push("自分の♡");
+  if(state.favMode === "everyone") cond.push("みんなの♡");
+  if(state.genre) cond.push(state.genre);
+  if(state.area) cond.push(state.area);
+  if(state.q) cond.push("「" + state.q + "」");
+  document.getElementById("result-count").textContent =
+    items.length + " 件を表示中" + (cond.length ? "（" + cond.join("・") + "）" : "");
+  document.getElementById("mine-count").textContent =
+    DATA.filter(function(d){ return isMine(d); }).length;
+  document.getElementById("everyone-count").textContent = sharedLoaded
+    ? DATA.filter(function(d){ return hasAnyFav(d); }).length : "…";
+  document.getElementById("bb-mine").classList.toggle("on", state.favMode === "mine");
+  document.getElementById("bb-everyone").classList.toggle("on", state.favMode === "everyone");
+  document.getElementById("bb-all").classList.toggle("on", state.favMode === "all");
+  document.getElementById("clear-q").classList.toggle("show", !!state.q);
+  /* リセットは絞り込み中だけ出す（♡の表示切替は下部バーで操作する） */
+  document.getElementById("reset").hidden = !(state.q || state.genre || state.area);
+  updateNamebar();
+
+  var list = document.getElementById("list");
+  if(!items.length){
+    if(state.q || state.genre || state.area){
+      list.innerHTML = '<div class="empty">条件に合う候補が見つかりませんでした。<br>検索ワードや、ジャンル・エリアの絞り込みを変えてみてください。</div>';
+    }else if(state.favMode === "mine"){
+      list.innerHTML = '<div class="empty">まだ自分の♡がありません。<br>気になるお店のカードで ♡ をタップすると、ここに集まります。<br>登録は「〇〇さんが登録」と表示され、みんなにも共有されます。</div>';
+    }else if(state.favMode === "everyone" && !sharedLoaded && !sharedError){
+      list.innerHTML = '<div class="empty">みんなの♡を読み込んでいます…</div>';
+    }else if(state.favMode === "everyone" && sharedError){
+      list.innerHTML = '<div class="empty">みんなの♡を読み込めませんでした。<br>通信環境を確認して、もう一度お試しください。<br><button type="button" class="empty-retry" data-action="retry-shared">もう一度読み込む</button></div>';
+    }else if(state.favMode === "everyone"){
+      list.innerHTML = '<div class="empty">まだ誰も♡を登録していません。<br>気になるお店に ♡ を付けて、最初の一人になってみてください。</div>';
+    }else{
+      list.innerHTML = '<div class="empty">条件に合う候補が見つかりませんでした。</div>';
+    }
+    return;
+  }
+  if(state.sort==="nearby" && geoPos){
+    items = items.slice().sort(function(a,b){
+      var da = distKm(a), db = distKm(b);
+      if(da==null && db==null) return (parseFloat(b.r)||0)-(parseFloat(a.r)||0);
+      if(da==null) return 1;
+      if(db==null) return -1;
+      var dd = da-db;
+      return dd!==0 ? dd : (parseFloat(b.r)||0)-(parseFloat(a.r)||0);
+    });
+    list.innerHTML = '<section><div class="sec-head"><h2>📍 現在地から近い順</h2><span class="cnt">'+items.length+'件</span></div>'
+      + '<p style="margin:0 2px 12px;color:var(--sub);font-size:14.5px;font-weight:700">距離は現在地から各お店の場所までの直線距離だよ。「（目安）」は住所・地名からのおおよその場所、「距離不明」は場所を特定できなかった候補で後ろに回しているよ。行き方は各カードのGoogleマップで確認してね。</p>'
+      + items.map(cardHtml).join("") + '</section>';
+  } else if(state.sort==="rating"){
+    items = items.slice().sort(function(a,b){
+      return (parseFloat(b.r)||0)-(parseFloat(a.r)||0);
+    });
+    list.innerHTML = '<section><div class="sec-head"><h2>評価の高い順</h2><span class="cnt">'+items.length+'件</span></div>'
+      + items.map(cardHtml).join("") + '</section>';
+  } else if(state.sort==="name"){
+    items = items.slice().sort(function(a,b){return a.n.localeCompare(b.n,"ja");});
+    list.innerHTML = '<section><div class="sec-head"><h2>名前順</h2><span class="cnt">'+items.length+'件</span></div>'
+      + items.map(cardHtml).join("") + '</section>';
+  } else {
+    var html = "";
+    genreCounts.forEach(function(p){
+      var g = p[0];
+      var sub = items.filter(function(d){return d.g===g;});
+      if(!sub.length) return;
+      html += '<section><div class="sec-head"><h2>'
+        + '<span class="dot" style="background:'+(GENRE_COLORS[g]||"#888")+'"></span>'+esc(g)
+        + '</h2><span class="cnt">'+sub.length+'件</span></div>'
+        + sub.map(cardHtml).join("") + '</section>';
+    });
+    list.innerHTML = html;
+  }
+}
+
+/* events (delegated, survives re-render) */
+document.getElementById("list").addEventListener("click", function(e){
+  var zoomBtn = e.target.closest("[data-zoom]");
+  if(zoomBtn){ openLightbox(DATA[Number(zoomBtn.getAttribute("data-zoom"))]); return; }
+  var retryBtn = e.target.closest("[data-action='retry-shared']");
+  if(retryBtn){ fetchShared(); return; }
+  var favBtn = e.target.closest("[data-fav]");
+  if(favBtn){
+    var d = DATA[Number(favBtn.getAttribute("data-fav"))];
+    if(d) toggleFav(d);
+    return;
+  }
+  var tgl = e.target.closest("[data-toggle]");
+  if(tgl){
+    var id2 = tgl.getAttribute("data-toggle");
+    openSet[id2] = !openSet[id2];
+    var card = tgl.closest(".card");
+    card.classList.toggle("open", !!openSet[id2]);
+    tgl.setAttribute("aria-expanded", !!openSet[id2]);
+    var detail = card.querySelector(".detail");
+    if(detail){
+      if(openSet[id2]){
+        detail.removeAttribute("inert");
+        var pimg = detail.querySelector("img[data-src]");
+        if(pimg && !pimg.getAttribute("src")) pimg.src = pimg.getAttribute("data-src");
+      }
+      else detail.setAttribute("inert", "");
+    }
+  }
+});
+document.getElementById("genre-select").addEventListener("change", function(e){
+  state.genre = e.target.value;
+  render(); scrollToListTop();
+});
+document.getElementById("q").addEventListener("input", function(e){
+  state.q = e.target.value; render();
+  /* 下の方で検索しても、結果の先頭が見える位置へ戻す */
+  var list = document.getElementById("list");
+  var tb = document.querySelector(".toolbar");
+  var y = list.getBoundingClientRect().top + window.scrollY
+    - (tb ? tb.offsetHeight : 0) - 6;
+  if(window.scrollY > y + 4) window.scrollTo(0, Math.max(0, y));
+});
+document.getElementById("clear-q").addEventListener("click", function(){
+  state.q = ""; document.getElementById("q").value = ""; render(); scrollToListTop();
+  document.getElementById("q").focus();
+});
+document.getElementById("area-select").addEventListener("change", function(e){
+  state.area = e.target.value;
+  render(); scrollToListTop();
+});
+var nearbyLongPressed = false;
+document.querySelectorAll(".sort-btn").forEach(function(b){
+  b.addEventListener("click", function(){
+    var s = b.getAttribute("data-sort");
+    if(s==="nearby"){
+      if(nearbyLongPressed){ nearbyLongPressed = false; return; }
+      if(geoPending && !geoPos) return;
+      /* 未取得なら使い方の選択、近い順表示中の再タップなら変更・停止 */
+      if(!geoPos || state.sort==="nearby"){ openGeoSheet(); return; }
+    }
+    state.sort = s; render(); scrollToListTop();
+  });
+});
+/* 「近い順」長押しでも位置情報の変更・停止シートを開ける */
+(function(){
+  var btn = document.querySelector(".sort-btn.nearby");
+  if(!btn) return;
+  var timer = null;
+  function cancel(){ if(timer){ clearTimeout(timer); timer = null; } }
+  btn.addEventListener("pointerdown", function(){
+    cancel();
+    timer = setTimeout(function(){
+      timer = null;
+      nearbyLongPressed = true;
+      openGeoSheet();
+    }, 550);
+  });
+  ["pointerup","pointerleave","pointercancel"].forEach(function(ev){
+    btn.addEventListener(ev, cancel);
+  });
+  btn.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+})();
+document.querySelectorAll("[data-geo-mode]").forEach(function(b){
+  b.addEventListener("click", function(){
+    closeGeoSheet();
+    startGeo(b.getAttribute("data-geo-mode"));
+  });
+});
+document.getElementById("geo-cancel").addEventListener("click", closeGeoSheet);
+document.getElementById("geo-close-x").addEventListener("click", closeGeoSheet);
+document.getElementById("geo-stop").addEventListener("click", function(){
+  closeGeoSheet();
+  stopGeo(true); geoError = ""; render();
+});
+document.getElementById("geo-sheet").addEventListener("click", function(e){
+  if(e.target===this) closeGeoSheet();
+});
+document.addEventListener("keydown", function(e){
+  if(e.key==="Escape"){ closeGeoSheet(); closeLightbox(); closeInstallSheet(); cancelNameSheet(); }
+});
+document.getElementById("geo-status").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-geo-action]");
+  if(!btn) return;
+  var act = btn.getAttribute("data-geo-action");
+  if(act==="choose"){ geoError = ""; openGeoSheet(); }
+  else if(act==="stop"){ stopGeo(true); geoError = ""; render(); }
+  else if(act==="dismiss"){ geoError = ""; render(); }
+});
+document.getElementById("reset").addEventListener("click", function(){
+  /* 検索とジャンル・エリアの絞り込みだけを解除する。
+     ♡の表示切替（すべて／自分の♡／みんなの♡）は下部バーで操作する */
+  state.q = ""; state.genre = ""; state.area = "";
+  document.getElementById("q").value = "";
+  render(); scrollToListTop();
+});
+document.getElementById("notice-toggle").addEventListener("click", function(){
+  var notice = document.getElementById("notice");
+  var open = notice.classList.toggle("open");
+  this.setAttribute("aria-expanded", open);
+});
+document.getElementById("bb-mine").addEventListener("click", function(){
+  if(!myName){ pendingMode = "mine"; openNameSheet(); return; }
+  state.favMode = "mine"; render(); scrollToListTop();
+});
+document.getElementById("bb-everyone").addEventListener("click", function(){
+  state.favMode = "everyone"; render(); scrollToListTop();
+  if(!sharedLoaded) fetchShared();
+});
+document.getElementById("bb-all").addEventListener("click", function(){
+  state.favMode = "all"; render(); scrollToListTop();
+});
+document.getElementById("bb-top").addEventListener("click", function(){
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+/* ヘッダーイラスト：スクロールでフワッと消える */
+(function(){
+  var art = document.getElementById("hero-art");
+  if(!art) return;
+  var intro = art.parentElement;
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var ticking = false;
+  function update(){
+    ticking = false;
+    var y = Math.max(0, window.scrollY || 0);
+    var t = Math.min(1, y / 260);
+    art.style.opacity = String(1 - t);
+    art.style.transform = reduced ? "" : "translateY(" + (-y * 0.12) + "px)";
+    art.style.visibility = t >= 1 ? "hidden" : "visible";
+    if(intro) intro.style.setProperty("--hero-fade", String(1 - t));
+  }
+  window.addEventListener("scroll", function(){
+    if(!ticking){ ticking = true; requestAnimationFrame(update); }
+  }, {passive:true});
+  update();
+})();
+
+/* 検索・絞り込みバー：不透明のまま、スクロール量に1:1で追従して出入りする。
+   下スクロールでは指の動きに合わせて隠れ、速い逆スクロール（フリック）の
+   ときだけ同じく追従して戻る。ゆっくりした逆スクロールでは出さず、
+   スクロール操作を優先する。止まったら開/閉どちらかに吸着する。
+   ページ最上部では常に通常配置で表示する。 */
+(function(){
+  var tb = document.querySelector(".toolbar");
+  var header = document.querySelector(".intro");
+  if(!tb || !header) return;
+  var offset = 0;          /* 隠れている量(px)。0=全表示、tbH=全非表示 */
+  var revealing = false;   /* 速い逆スクロールを検知して戻し中か */
+  var lastY = Math.max(0, window.scrollY || 0);
+  var samples = [];        /* 直近の位置履歴（速度判定用） */
+  var ticking = false;
+  var settleTimer = null;
+
+  function stickY(){
+    return header.offsetTop + header.offsetHeight + 6;
+  }
+  function editing(){
+    var ae = document.activeElement;
+    return !!(ae && tb.contains(ae) && /INPUT|SELECT|TEXTAREA/.test(ae.tagName));
+  }
+  function apply(){
+    var tbH = tb.offsetHeight;
+    offset = Math.max(0, Math.min(tbH, offset));
+    tb.style.transform = offset ? "translateY(" + (-offset) + "px)" : "";
+    var fullyHidden = offset >= tbH - 2;
+    tb.style.pointerEvents = fullyHidden ? "none" : "";
+    if(fullyHidden){
+      if(tb.contains(document.activeElement)) document.activeElement.blur();
+      tb.setAttribute("inert", "");
+      tb.setAttribute("aria-hidden", "true");
+    }else{
+      tb.removeAttribute("inert");
+      tb.removeAttribute("aria-hidden");
+    }
+  }
+  function settleTo(target){
+    tb.classList.add("settling");
+    offset = target;
+    revealing = false;
+    apply();
+  }
+  function scheduleSettle(){
+    if(settleTimer) clearTimeout(settleTimer);
+    settleTimer = setTimeout(function(){
+      settleTimer = null;
+      var y = Math.max(0, window.scrollY || 0);
+      if(y <= stickY() + 2 || editing()){ settleTo(0); return; }
+      /* 半分以上見えていれば開き、そうでなければ閉じ切る */
+      settleTo(offset < tb.offsetHeight * 0.5 ? 0 : tb.offsetHeight);
+    }, 170);
+  }
+  function update(){
+    ticking = false;
+    var y = Math.max(0, window.scrollY || 0);
+    var now = performance.now();
+    var dy = y - lastY;
+    lastY = y;
+    samples.push({y:y, t:now});
+    while(samples.length && now - samples[0].t > 160) samples.shift();
+    tb.classList.remove("settling");   /* 追従中は遷移なしで指に付ける */
+    tb.classList.toggle("is-floating", y > stickY() + 6 && offset < tb.offsetHeight);
+    if(y <= stickY() + 2){
+      offset = 0; revealing = false;
+    }else if(dy > 0){
+      revealing = false;
+      var sheet = document.getElementById("geo-sheet");
+      if(!editing() && !(sheet && sheet.classList.contains("show"))){
+        offset += dy;                  /* 下スクロール量だけ隠れる */
+      }
+    }else if(dy < 0){
+      /* 直近160msで120px以上戻っている＝速いフリックのときだけ戻し始める。
+         一度戻し始めたら、速度が落ちても止まるまで追従を続ける */
+      var upWindow = samples.length ? samples[0].y - y : 0;
+      if(!revealing && upWindow > 120) revealing = true;
+      if(revealing) offset += dy;      /* dyは負。逆スクロール量だけ出てくる */
+    }
+    apply();
+    scheduleSettle();
+  }
+  window.addEventListener("scroll", function(){
+    if(!ticking){ ticking = true; requestAnimationFrame(update); }
+  }, {passive:true});
+  tb.addEventListener("focusin", function(){ settleTo(0); });
+  apply();
+})();
+/* --- 写真の拡大表示（ライトボックス） --- */
+var lbLastFocus = null;
+function openLightbox(d){
+  if(!d || !d.img2) return;
+  var lb = document.getElementById("lightbox");
+  var img = document.getElementById("lb-img");
+  img.src = d.img2;
+  img.alt = d.n + "の写真";
+  document.getElementById("lb-cap").innerHTML = esc(d.n)
+    + (d.src2 ? '<br><a href="'+esc(d.src2)+'" target="_blank" rel="noopener">写真の出典 ↗</a>' : "");
+  lbLastFocus = document.activeElement;
+  lb.classList.add("show"); lb.setAttribute("aria-hidden","false");
+  document.body.style.overflow = "hidden";
+  document.getElementById("lb-close").focus();
+}
+function closeLightbox(){
+  var lb = document.getElementById("lightbox");
+  if(!lb.classList.contains("show")) return;
+  lb.classList.remove("show"); lb.setAttribute("aria-hidden","true");
+  document.getElementById("lb-img").removeAttribute("src");
+  unlockBody();
+  if(lbLastFocus && lbLastFocus.focus) lbLastFocus.focus();
+}
+document.getElementById("lightbox").addEventListener("click", function(e){
+  if(e.target.closest("a")) return; /* 出典リンクはそのまま開く */
+  closeLightbox();
+});
+
+/* --- ホーム画面に追加（PWA）案内 ---
+   すでに追加済み（standalone表示）なら案内ボタンは出さない。
+   Android Chromeでインストールプロンプトが使えるときは直接追加できる。 */
+var deferredInstall = null;
+function isStandalone(){
+  return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)
+    || window.navigator.standalone === true;
+}
+function refreshInstallBtn(){
+  document.getElementById("install-open").hidden = isStandalone();
+}
+function openInstallSheet(){
+  var sheet = document.getElementById("install-sheet");
+  sheet.classList.add("show"); sheet.setAttribute("aria-hidden","false");
+  lockBody();
+  document.getElementById("install-cancel").focus();
+}
+function closeInstallSheet(){
+  var sheet = document.getElementById("install-sheet");
+  sheet.classList.remove("show"); sheet.setAttribute("aria-hidden","true");
+  unlockBody();
+}
+window.addEventListener("beforeinstallprompt", function(e){
+  e.preventDefault();
+  deferredInstall = e;
+  document.getElementById("install-do").hidden = false;
+  refreshInstallBtn();
+});
+window.addEventListener("appinstalled", function(){
+  deferredInstall = null;
+  closeInstallSheet();
+  document.getElementById("install-open").hidden = true;
+});
+document.getElementById("install-open").addEventListener("click", openInstallSheet);
+document.getElementById("install-cancel").addEventListener("click", closeInstallSheet);
+document.getElementById("install-close-x").addEventListener("click", closeInstallSheet);
+document.getElementById("install-sheet").addEventListener("click", function(e){
+  if(e.target===this) closeInstallSheet();
+});
+document.getElementById("install-do").addEventListener("click", function(){
+  if(!deferredInstall) return;
+  deferredInstall["prompt"]();
+  deferredInstall.userChoice.then(function(){
+    deferredInstall = null;
+    document.getElementById("install-do").hidden = true;
+    closeInstallSheet();
+    refreshInstallBtn();
+  });
+});
+refreshInstallBtn();
+
+render();
+/* みんなの♡を読み込み、この端末に残っていた♡があれば共有へ移す */
+fetchShared().then(function(){ return migrateLocalFavs(); });
+/* 画面に戻ってきたら、ほかの人の登録を反映する */
+document.addEventListener("visibilitychange", function(){
+  if(!document.hidden) fetchShared({quiet:true});
+});
+/* 「今後ずっと」を選んでいたら、開いたときに自動で近い順にする */
+try{
+  if(localStorage.getItem(GEO_KEY)==="1") startGeo("always", true);
+}catch(e){}
+</script>
+<script>
+(function(){var cache={};
+function conv(img){var s=img.getAttribute('src');if(!s||s.indexOf('assets/')!==0||s.slice(-4)!=='.jpg')return;
+if(cache[s]){img.src=cache[s];return;}
+fetch(s+'.b64').then(function(r){return r.text();}).then(function(t){cache[s]='data:image/jpeg;base64,'+t.trim();img.src=cache[s];}).catch(function(){});}
+function scan(){document.querySelectorAll('img[src^="assets/"]').forEach(conv);}
+new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
+document.addEventListener('DOMContentLoaded',scan);scan();})();
+</script>
+</body>
+</html>
