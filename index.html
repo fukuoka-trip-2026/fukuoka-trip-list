@@ -11,7 +11,7 @@
 <!-- 公開のたびに app-version を更新すること（版の目印）。
      開いたまま勝手に再読み込みはしない。更新は開き直しと
      下に引っ張って更新だけ。 -->
-<meta name="app-version" content="202612120100">
+<meta name="app-version" content="202612120200">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -927,7 +927,7 @@ html,body{overscroll-behavior-y:contain}
         <small id="set-bgm-note">OFFだよ。ONにすると、落ち着いたジャズ系フリーBGM 11曲が小さい音量で流れるよ</small></span>
         <button type="button" class="set-toggle" id="set-bgm-toggle" role="switch" aria-checked="false" aria-label="BGM"></button>
       </div>
-      <p class="set-note">引っ張って更新では、引っ張れた合図に小さく「ポン」、更新できたら明るく「ポッ」と鳴るよ。BGMはPixabay Musicの落ち着いたジャズ系フリーBGM 11曲で、既定はOFF。曲が最後までいくか、引っ張って更新すると次の曲に進むよ。引っ張って更新で新しい版が無いときは読み込み直さないので、BGMは止まらず次の曲に進むよ。ON／OFFはこの端末に保存され、ONのまま開き直すと開いた直後から鳴らそうとするよ。iPhoneの自動再生制限で止められたときは、画面のどこかを最初に触った（スクロールした）タイミングで、ふわっとフェードインして鳴り始めるよ。Googleマップなど外部リンクから戻ってきたときも自動で復活して、BGMはフェードインで戻るよ。マナーモード（消音）中はどちらも鳴らないよ。</p>
+      <p class="set-note">引っ張って更新では、引っ張れた合図に小さく「ポン」、更新できたら明るく「ポッ」と鳴るよ。BGMはPixabay Musicの落ち着いたジャズ系フリーBGM 11曲で、既定はOFF。曲が最後までいくか、引っ張って更新すると次の曲に進むよ。引っ張って更新で新しい版が無いときは読み込み直さないので、BGMは止まらず次の曲に進むよ。ON／OFFはこの端末に保存され、ONのまま開き直すと開いた直後から鳴らそうとするよ。iPhoneの自動再生制限で止められたときは、画面のどこかを最初に触った（スクロールした）タイミングで、ふわっとフェードインして鳴り始めるよ。Googleマップなど外部リンクから戻ってきたときも自動で復活して、BGMはフェードインで戻るよ。どちらもメディア再生扱いにはしていないので、マナーモード（消音スイッチON）中は効果音もBGMも鳴らないよ。</p>
       <button type="button" class="set-wide" id="set-sfx-test">🔊 試しに鳴らす</button>
     </section>
 
@@ -1185,7 +1185,37 @@ var audioEverUnlocked = false, audioWentAway = false;
 var audioClockSample = {ctx:null, time:-1, at:0};
 var audioZombie = false, audioZombieFixTried = false;
 var audioLastResumeAt = 0;
+/* マナーモード（消音スイッチ）を尊重する要。
+   効果音もBGMも <audio> 等のメディア再生にはせず、全部
+   Web Audio で鳴らしたうえで、ページの音声セッションを
+   "ambient"（消音スイッチに従い、ほかのアプリの音と混ざる
+   種類）に固定する。"playback"（メディア再生扱い）だと
+   消音中でも鳴ってしまう。
+   ただし iOS は割り込み・外部リンクからの復帰・再開の
+   タイミングでセッションの種類を既定（auto）に戻すことが
+   あり、一度設定しただけでは消音を突破してしまう。
+   そのため、音声を作るときだけでなく、再開・再生・操作・
+   復帰のたびにここで再適用する（既に ambient なら何も
+   しないので、鳴っている音に影響はない） */
+function applyAmbientAudioSession(){
+  try{
+    var session = navigator.audioSession;
+    if(session && session.type !== "ambient")
+      session.type = "ambient";
+  }catch(e){}
+}
+applyAmbientAudioSession();
+/* 端末側で種類が戻された瞬間にも、すぐ ambient に戻す */
+try{
+  if(navigator.audioSession
+     && navigator.audioSession.addEventListener)
+    navigator.audioSession.addEventListener("statechange",
+      applyAmbientAudioSession);
+}catch(e){}
 function ensureAudioContext(){
+  /* 作る前・再開する前・鳴らす前に毎回 ambient を再適用する。
+     操作の中で呼ばれたときは、その操作のうちに効く */
+  applyAmbientAudioSession();
   if(document.hidden) return null;
   try{
     if(audioCtx && audioCtx.state === "closed"){
@@ -1196,11 +1226,8 @@ function ensureAudioContext(){
     if(!audioCtx){
       var AC = window.AudioContext || window.webkitAudioContext;
       if(!AC) return null;
-      /* マナーモード（消音）を尊重し、ほかのアプリの音と混ざる
-         セッションにする（対応端末だけ。消音を突破しない） */
-      try{
-        if(navigator.audioSession) navigator.audioSession.type = "ambient";
-      }catch(e){}
+      /* ambient は ensureAudioContext の冒頭で適用済み。
+         音声を作る前に効いていることが大事 */
       var ctx = new AC();
       audioCtx = ctx;
       sfxMaster = ctx.createGain();
@@ -1228,6 +1255,8 @@ function ensureAudioContext(){
       ctx.onstatechange = function(){
         if(audioCtx !== ctx) return;
         if(ctx.state === "running"){
+          /* 割り込み明け等で種類が戻されていたら、鳴り出す前に戻す */
+          applyAmbientAudioSession();
           audioUnlocked = true;
           audioEverUnlocked = true;
           if(typeof bgmEnabled !== "undefined" && bgmEnabled
@@ -1752,6 +1781,9 @@ function playBgmBuffer(ctx, buffer, idx){
     advanceBgmTrack();
     if(bgmEnabled && !document.hidden) startBgm();
   };
+  /* 曲の取得・デコードは非同期なので、再生を始める直前にも
+     ambient を再適用する（その間に種類が戻されている場合に備える） */
+  applyAmbientAudioSession();
   src.start(0, offset);
   /* 次の曲を先に取得し、覚えているのは今と次の分だけにする */
   var next = (idx + 1) % BGM_TRACK_COUNT;
@@ -1946,6 +1978,9 @@ setInterval(function(){
     audioClockSample = {ctx:null, time:-1, at:0};
     return;
   }
+  /* 鳴っている最中に端末側で種類が戻されても、1秒以内に
+     ambient へ戻して消音スイッチに従わせる */
+  applyAmbientAudioSession();
   var ctx = audioCtx, now = Date.now();
   if(ctx.state !== "running"){
     audioClockSample = {ctx:null, time:-1, at:0};
@@ -1976,6 +2011,7 @@ setInterval(function(){
         if(resumed || audioCtx !== ctx) return;
         resumed = true;
         audioLastResumeAt = 0;
+        applyAmbientAudioSession();
         try{
           var rp = ctx.resume();
           if(rp && rp.catch) rp.catch(function(){});
@@ -2037,6 +2073,10 @@ function scheduleAudioUnlockRetries(){
    慣性スクロールやホイールだけのときは偽で、再開の試行だけにする */
 function handleAudioGesture(allowRebuild){
   if(!sfxEnabled && !bgmEnabled) return;
+  /* 音が既に鳴っていて解禁が不要なときも、操作のうちに
+     ambient を再適用する。種類の設定は操作の中で行うと
+     端末に確実に効くためで、消音突破の再発を防ぐ要 */
+  applyAmbientAudioSession();
   if(allowRebuild && audioZombie){
     var ctx = rebuildAudioContext();
     if(ctx){
@@ -2064,6 +2104,7 @@ var lastAudioMoveAt = 0;
 function handleAudioMove(e){
   if(e.type === "pointermove" && e.pointerType === "mouse"
      && !e.buttons) return;
+  applyAmbientAudioSession();
   if(!audioNeedsUnlock()) return;
   var now = Date.now();
   if(now - lastAudioMoveAt < 200) return;
@@ -2081,6 +2122,7 @@ function handleAudioMove(e){
    連打にならないよう間隔を空ける */
 var lastAudioPrimeAt = 0;
 function primeAudioThrottled(){
+  applyAmbientAudioSession();
   if(!audioNeedsUnlock()) return;
   var now = Date.now();
   if(now - lastAudioPrimeAt < 300) return;
